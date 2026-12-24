@@ -396,7 +396,7 @@ cp .env.example .env.local        # GENRANK_API_KEY(서버 전용), 선택: GENR
 npm run build && npm run start    # http://localhost:3000
 ```
 
-- `GENRANK_API_KEY`는 `server-only` 모듈에서만 읽고 브라우저 번들·HTML·git에 0건(`grk_` 검색 0건). `GENRANK_API_BASE_URL`은 로컬 mock 검증용입니다.
+- `GENRANK_API_KEY`는 `server-only` 모듈에서만 읽고 브라우저 번들·HTML·git에 토큰 값 0건(빌드 산출물·라이브 HTML·JS 번들 스캔 0건). `GENRANK_API_BASE_URL`은 로컬 mock 검증용입니다.
 - 키가 없거나 한도·5xx·네트워크 실패 시 동일 주차 공개 페이지 스냅샷으로 폴백하고 화면에 이유를 표시합니다(기존 동작 유지).
 
 ### 11-8. v4 검증 기록 (2026-12-25, 로컬 `next start` + mock API v2)
