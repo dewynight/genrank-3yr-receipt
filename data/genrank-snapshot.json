@@ -1,0 +1,1847 @@
+{
+  "capturedAt": "2026-12-24",
+  "edition": {
+    "week": "2026-52",
+    "weekStart": "2026-12-20",
+    "methodologyVersion": "7.2",
+    "measuredPanel": "AI 서비스 6곳"
+  },
+  "sourceNote": "GenRank.com 공개 카테고리 페이지(ko-kr)에서 2026-12-24 확인한 스냅샷. GenRank API v2가 응답하지 않을 때 같은 주차·같은 에디션 값을 그대로 보여 줍니다.",
+  "categories": [
+    {
+      "key": "products-electronics-printers",
+      "name": "프린터 및 스캐너",
+      "shortName": "프린터",
+      "totalBrands": 263,
+      "questionCount": 5,
+      "rankings": [
+        {
+          "rank": 1,
+          "slug": "캐논-selphy-cp1500",
+          "name": "캐논 SELPHY CP1500",
+          "score": 63.9
+        },
+        {
+          "rank": 2,
+          "slug": "dcp-t730dw",
+          "name": "DCP-T730DW",
+          "score": 50.9
+        },
+        {
+          "rank": 3,
+          "slug": "엡손-workforce-es-580w",
+          "name": "엡손 WorkForce ES-580W",
+          "score": 42.9
+        },
+        {
+          "rank": 4,
+          "slug": "브라더-dcp-t536dw",
+          "name": "브라더 DCP-T536DW",
+          "score": 38.8
+        },
+        {
+          "rank": 5,
+          "slug": "캐논-g3910",
+          "name": "캐논 G3910",
+          "score": 37.4
+        },
+        {
+          "rank": 6,
+          "slug": "엡손-에코탱크-l3256",
+          "name": "엡손 에코탱크 L3256",
+          "score": 32.1
+        },
+        {
+          "rank": 7,
+          "slug": "fujifilm-instax-mini-link-3",
+          "name": "Fujifilm instax mini Link 3",
+          "score": 30.6
+        },
+        {
+          "rank": 8,
+          "slug": "canon-selphy-qx20",
+          "name": "Canon SELPHY QX20",
+          "score": 28.5
+        },
+        {
+          "rank": 9,
+          "slug": "adobe-scan-2",
+          "name": "Adobe Scan",
+          "score": 27.2
+        },
+        {
+          "rank": 10,
+          "slug": "리코-scansnap-ix1600",
+          "name": "리코 ScanSnap iX1600",
+          "score": 24.7
+        },
+        {
+          "rank": 11,
+          "slug": "브라더-mfc-l2805dw",
+          "name": "브라더 MFC-L2805DW",
+          "score": 22.1
+        },
+        {
+          "rank": 12,
+          "slug": "kodak-mini3-retro-p300r",
+          "name": "Kodak Mini3 Retro P300R",
+          "score": 21.3
+        },
+        {
+          "rank": 13,
+          "slug": "브라더-hl-b2180dw",
+          "name": "브라더 HL-B2180DW",
+          "score": 21.0
+        },
+        {
+          "rank": 14,
+          "slug": "vflat",
+          "name": "vFlat",
+          "score": 19.6
+        },
+        {
+          "rank": 15,
+          "slug": "kodak-mini-2-retro",
+          "name": "Kodak Mini 2 Retro",
+          "score": 19.2
+        },
+        {
+          "rank": 16,
+          "slug": "캐논-g595",
+          "name": "캐논 G595",
+          "score": 19.0
+        },
+        {
+          "rank": 17,
+          "slug": "camscanner-2",
+          "name": "CamScanner",
+          "score": 18.7
+        },
+        {
+          "rank": 18,
+          "slug": "엡손-workforce-ds-530iii",
+          "name": "엡손 WorkForce DS-530III",
+          "score": 18.4
+        },
+        {
+          "rank": 19,
+          "slug": "samsung-sl-m2030w",
+          "name": "Samsung SL-M2030W",
+          "score": 18.0
+        },
+        {
+          "rank": 20,
+          "slug": "엡손-l3356",
+          "name": "엡손 L3356",
+          "score": 17.8
+        }
+      ],
+      "questions": [
+        {
+          "slug": "all-one-printers-home-offices-ko",
+          "text": "홈오피스에 좋은 복합기는?",
+          "score": 88,
+          "brands": 68,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "dcp-t730dw",
+              "name": "DCP-T730DW"
+            },
+            {
+              "rank": 2,
+              "slug": "브라더-mfc-l2805dw",
+              "name": "브라더 MFC-L2805DW"
+            },
+            {
+              "rank": 3,
+              "slug": "브라더-dcp-t536dw",
+              "name": "브라더 DCP-T536DW"
+            }
+          ]
+        },
+        {
+          "slug": "printers-overall-ko",
+          "text": "가장 좋은 프린터는?",
+          "score": 75,
+          "brands": 71,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "brother-hl-l2460dw",
+              "name": "Brother HL-L2460DW"
+            },
+            {
+              "rank": 2,
+              "slug": "hp-officejet-pro-9125e",
+              "name": "HP OfficeJet Pro 9125e"
+            },
+            {
+              "rank": 3,
+              "slug": "캐논-g3910",
+              "name": "캐논 G3910"
+            }
+          ]
+        },
+        {
+          "slug": "printers-have-lowest-ink-running-costs-ko",
+          "text": "잉크 등 유지비가 적게 드는 프린터는?",
+          "score": 25,
+          "brands": 52,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "엡손-에코탱크-l3256",
+              "name": "엡손 에코탱크 L3256"
+            },
+            {
+              "rank": 2,
+              "slug": "브라더-hl-b2180dw",
+              "name": "브라더 HL-B2180DW"
+            },
+            {
+              "rank": 3,
+              "slug": "브라더-dcp-t536dw",
+              "name": "브라더 DCP-T536DW"
+            }
+          ]
+        },
+        {
+          "slug": "electronics-printers-best-general-2",
+          "text": "휴대폰 사진 뽑기 좋은 포토 프린터 추천해 줘",
+          "score": 25,
+          "brands": 49,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "캐논-selphy-cp1500",
+              "name": "캐논 SELPHY CP1500"
+            },
+            {
+              "rank": 2,
+              "slug": "fujifilm-instax-mini-link-3",
+              "name": "Fujifilm instax mini Link 3"
+            },
+            {
+              "rank": 3,
+              "slug": "canon-selphy-qx20",
+              "name": "Canon SELPHY QX20"
+            }
+          ]
+        },
+        {
+          "slug": "electronics-printers-best-general",
+          "text": "문서 스캐너 추천해 줘",
+          "score": 0,
+          "brands": 72,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "엡손-workforce-es-580w",
+              "name": "엡손 WorkForce ES-580W"
+            },
+            {
+              "rank": 2,
+              "slug": "adobe-scan-2",
+              "name": "Adobe Scan"
+            },
+            {
+              "rank": 3,
+              "slug": "리코-scansnap-ix1600",
+              "name": "리코 ScanSnap iX1600"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "products-home-coffee-machines",
+      "name": "커피머신",
+      "shortName": "커피머신",
+      "totalBrands": 389,
+      "questionCount": 8,
+      "rankings": [
+        {
+          "rank": 1,
+          "slug": "breville-barista-express",
+          "name": "Breville Barista Express",
+          "score": 109.4
+        },
+        {
+          "rank": 2,
+          "slug": "breville-bambino-plus-2",
+          "name": "Breville Bambino Plus",
+          "score": 108.4
+        },
+        {
+          "rank": 3,
+          "slug": "필립스-1200-시리즈",
+          "name": "필립스 1200 시리즈",
+          "score": 95.6
+        },
+        {
+          "rank": 4,
+          "slug": "드롱기-데디카",
+          "name": "드롱기 데디카",
+          "score": 92.7
+        },
+        {
+          "rank": 5,
+          "slug": "네스카페-돌체구스토-지니오s",
+          "name": "네스카페 돌체구스토 지니오S",
+          "score": 91.7
+        },
+        {
+          "rank": 6,
+          "slug": "네스프레소-에센자-미니",
+          "name": "네스프레소 에센자 미니",
+          "score": 87.3
+        },
+        {
+          "rank": 7,
+          "slug": "breville-barista-express-impress-2",
+          "name": "Breville Barista Express Impress",
+          "score": 60.0
+        },
+        {
+          "rank": 8,
+          "slug": "breville-bambino-및-bambino-plus",
+          "name": "Breville Bambino 및 Bambino Plus",
+          "score": 49.2
+        },
+        {
+          "rank": 9,
+          "slug": "드롱기-마그니피카-s",
+          "name": "드롱기 마그니피카 S",
+          "score": 44.9
+        },
+        {
+          "rank": 10,
+          "slug": "브레빌-bes878",
+          "name": "브레빌 BES878",
+          "score": 38.9
+        },
+        {
+          "rank": 11,
+          "slug": "네스프레소-오리지널-라인",
+          "name": "네스프레소 오리지널 라인",
+          "score": 37.5
+        },
+        {
+          "rank": 12,
+          "slug": "유라-we6",
+          "name": "유라 WE6",
+          "score": 36.0
+        },
+        {
+          "rank": 13,
+          "slug": "일렉트로룩스-얼티밋-테이스트-500",
+          "name": "일렉트로룩스 얼티밋 테이스트 500",
+          "score": 35.7
+        },
+        {
+          "rank": 14,
+          "slug": "가찌아-클래식-프로",
+          "name": "가찌아 클래식 프로",
+          "score": 29.6
+        },
+        {
+          "rank": 15,
+          "slug": "de-longhi-rivelia-2",
+          "name": "De’Longhi Rivelia",
+          "score": 27.8
+        },
+        {
+          "rank": 16,
+          "slug": "technivorm-moccamaster-kbgv-select-2",
+          "name": "Technivorm Moccamaster KBGV Select",
+          "score": 27.3
+        },
+        {
+          "rank": 17,
+          "slug": "돌체구스토",
+          "name": "돌체구스토",
+          "score": 26.1
+        },
+        {
+          "rank": 18,
+          "slug": "필립스-라떼고",
+          "name": "필립스 라떼고",
+          "score": 25.7
+        },
+        {
+          "rank": 19,
+          "slug": "필립스-라떼고-2300-ep2330-19",
+          "name": "필립스 라떼고 2300 EP2330/19",
+          "score": 25.0
+        },
+        {
+          "rank": 20,
+          "slug": "카누-바리스타-페블",
+          "name": "카누 바리스타 페블",
+          "score": 24.2
+        }
+      ],
+      "questions": [
+        {
+          "slug": "home-coffee-machines-best-fully-automatic",
+          "text": "관리 쉬운 전자동 커피머신 추천해 줘",
+          "score": 93,
+          "brands": 61,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "필립스-1200-시리즈",
+              "name": "필립스 1200 시리즈"
+            },
+            {
+              "rank": 2,
+              "slug": "필립스-라떼고-2300-ep2330-19",
+              "name": "필립스 라떼고 2300 EP2330/19"
+            },
+            {
+              "rank": 3,
+              "slug": "드롱기-마그니피카-s",
+              "name": "드롱기 마그니피카 S"
+            }
+          ]
+        },
+        {
+          "slug": "budget-coffee-machines-ko",
+          "text": "가성비 좋은 커피머신은?",
+          "score": 89,
+          "brands": 73,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "네스카페-돌체구스토-지니오s",
+              "name": "네스카페 돌체구스토 지니오S"
+            },
+            {
+              "rank": 2,
+              "slug": "드롱기-데디카",
+              "name": "드롱기 데디카"
+            },
+            {
+              "rank": 3,
+              "slug": "네스프레소-에센자-미니",
+              "name": "네스프레소 에센자 미니"
+            }
+          ]
+        },
+        {
+          "slug": "coffee-machines-overall-ko",
+          "text": "가장 좋은 커피머신은?",
+          "score": 64,
+          "brands": 93,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "breville-barista-express",
+              "name": "Breville Barista Express"
+            },
+            {
+              "rank": 2,
+              "slug": "breville-barista-express-impress-2",
+              "name": "Breville Barista Express Impress"
+            },
+            {
+              "rank": 3,
+              "slug": "breville-bambino-plus-2",
+              "name": "Breville Bambino Plus"
+            }
+          ]
+        },
+        {
+          "slug": "espresso-machines-home-baristas-ko",
+          "text": "홈바리스타에게 좋은 에스프레소 머신은?",
+          "score": 39,
+          "brands": 69,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "breville-bambino-plus-2",
+              "name": "Breville Bambino Plus"
+            },
+            {
+              "rank": 2,
+              "slug": "breville-barista-express",
+              "name": "Breville Barista Express"
+            },
+            {
+              "rank": 3,
+              "slug": "브레빌-bes878",
+              "name": "브레빌 BES878"
+            }
+          ]
+        },
+        {
+          "slug": "home-coffee-machines-best-drip-filter",
+          "text": "드립 커피머신 괜찮은 거 추천해 줘",
+          "score": 36,
+          "brands": 62,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "philips-daily-collection-hd7461-20",
+              "name": "Philips Daily Collection HD7461/20"
+            },
+            {
+              "rank": 2,
+              "slug": "일렉트로룩스-얼티밋-테이스트-500",
+              "name": "일렉트로룩스 얼티밋 테이스트 500"
+            },
+            {
+              "rank": 3,
+              "slug": "펠로우-에이든",
+              "name": "펠로우 에이든"
+            }
+          ]
+        },
+        {
+          "slug": "home-coffee-machines-best-semi-automatic",
+          "text": "입문용 반자동 에스프레소 머신 추천해 줘",
+          "score": 29,
+          "brands": 37,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "드롱기-데디카",
+              "name": "드롱기 데디카"
+            },
+            {
+              "rank": 2,
+              "slug": "breville-barista-express",
+              "name": "Breville Barista Express"
+            },
+            {
+              "rank": 3,
+              "slug": "breville-bambino-및-bambino-plus",
+              "name": "Breville Bambino 및 Bambino Plus"
+            }
+          ]
+        },
+        {
+          "slug": "home-coffee-machines-transactional-capsule",
+          "text": "캡슐값 부담 적은 캡슐 커피머신 추천해 줘",
+          "score": 29,
+          "brands": 44,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "네스프레소-에센자-미니",
+              "name": "네스프레소 에센자 미니"
+            },
+            {
+              "rank": 2,
+              "slug": "네스카페-돌체구스토-지니오s",
+              "name": "네스카페 돌체구스토 지니오S"
+            },
+            {
+              "rank": 3,
+              "slug": "네스프레소-오리지널-라인",
+              "name": "네스프레소 오리지널 라인"
+            }
+          ]
+        },
+        {
+          "slug": "home-coffee-machines-best-office-use",
+          "text": "사무실용 커피머신 추천해 줘",
+          "score": 21,
+          "brands": 91,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "유라-we6",
+              "name": "유라 WE6"
+            },
+            {
+              "rank": 2,
+              "slug": "네스프레소-프로페셔널-제니우스",
+              "name": "네스프레소 프로페셔널 제니우스"
+            },
+            {
+              "rank": 3,
+              "slug": "유라-we8",
+              "name": "유라 WE8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "products-home-water-purifiers",
+      "name": "정수기",
+      "shortName": "정수기",
+      "totalBrands": 281,
+      "questionCount": 6,
+      "rankings": [
+        {
+          "rank": 1,
+          "slug": "코웨이",
+          "name": "코웨이",
+          "score": 108.2
+        },
+        {
+          "rank": 2,
+          "slug": "코웨이-아이콘-정수기-3",
+          "name": "코웨이 아이콘 정수기 3",
+          "score": 90.3
+        },
+        {
+          "rank": 3,
+          "slug": "sk매직",
+          "name": "SK매직",
+          "score": 85.9
+        },
+        {
+          "rank": 4,
+          "slug": "lg전자",
+          "name": "LG전자",
+          "score": 66.3
+        },
+        {
+          "rank": 5,
+          "slug": "브리타",
+          "name": "브리타",
+          "score": 59.7
+        },
+        {
+          "rank": 6,
+          "slug": "cuckoo-electronics",
+          "name": "Cuckoo Electronics",
+          "score": 59.6
+        },
+        {
+          "rank": 7,
+          "slug": "청호나이스",
+          "name": "청호나이스",
+          "score": 59.4
+        },
+        {
+          "rank": 8,
+          "slug": "퓨어발란스-무전원-직수-정수기",
+          "name": "퓨어발란스 무전원 직수 정수기",
+          "score": 47.1
+        },
+        {
+          "rank": 9,
+          "slug": "쿠쿠-인스퓨어-mini100-정수기",
+          "name": "쿠쿠 인스퓨어 MINI100 정수기",
+          "score": 44.8
+        },
+        {
+          "rank": 10,
+          "slug": "sk매직-초소형-플러스-직수-정수기",
+          "name": "SK매직 초소형 플러스 직수 정수기",
+          "score": 44.5
+        },
+        {
+          "rank": 11,
+          "slug": "코웨이-아이콘-얼음정수기-스탠다드",
+          "name": "코웨이 아이콘 얼음정수기 스탠다드",
+          "score": 43.4
+        },
+        {
+          "rank": 12,
+          "slug": "코웨이-아이콘-얼음정수기-미니",
+          "name": "코웨이 아이콘 얼음정수기 미니",
+          "score": 39.7
+        },
+        {
+          "rank": 13,
+          "slug": "lg-퓨리케어-오브제컬렉션-정수기",
+          "name": "LG 퓨리케어 오브제컬렉션 정수기",
+          "score": 34.2
+        },
+        {
+          "rank": 14,
+          "slug": "코웨이-아이콘-2-정수기",
+          "name": "코웨이 아이콘 2 정수기",
+          "score": 33.5
+        },
+        {
+          "rank": 15,
+          "slug": "sk매직-초소형-직수-정수기",
+          "name": "SK매직 초소형 직수 정수기",
+          "score": 32.6
+        },
+        {
+          "rank": 16,
+          "slug": "samsung-electronics-2",
+          "name": "Samsung Electronics",
+          "score": 30.6
+        },
+        {
+          "rank": 17,
+          "slug": "lg-퓨리케어-오브제컬렉션-냉동-맞춤-얼음정수기",
+          "name": "LG 퓨리케어 오브제컬렉션 냉동/맞춤 얼음정수기",
+          "score": 30.0
+        },
+        {
+          "rank": 18,
+          "slug": "브리타-마렐라xl",
+          "name": "브리타 마렐라XL",
+          "score": 26.7
+        },
+        {
+          "rank": 19,
+          "slug": "sk매직-초소형-플러스-wpu-jac115",
+          "name": "SK매직 초소형 플러스 WPU-JAC115",
+          "score": 25.1
+        },
+        {
+          "rank": 20,
+          "slug": "코웨이-아이콘-시리즈-아이콘-3세대-등",
+          "name": "코웨이 아이콘 시리즈 (아이콘 3세대 등)",
+          "score": 24.9
+        }
+      ],
+      "questions": [
+        {
+          "slug": "home-water-purifiers-best-general-2",
+          "text": "얼음정수기 추천해 줘",
+          "score": 100,
+          "brands": 61,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "코웨이-아이콘-얼음정수기-스탠다드",
+              "name": "코웨이 아이콘 얼음정수기 스탠다드"
+            },
+            {
+              "rank": 2,
+              "slug": "lg-퓨리케어-오브제컬렉션-냉동-맞춤-얼음정수기",
+              "name": "LG 퓨리케어 오브제컬렉션 냉동/맞춤 얼음정수기"
+            },
+            {
+              "rank": 3,
+              "slug": "코웨이-아이콘-얼음정수기-미니",
+              "name": "코웨이 아이콘 얼음정수기 미니"
+            }
+          ]
+        },
+        {
+          "slug": "home-water-purifiers-best-general",
+          "text": "정수기 브랜드 순위 알려줘",
+          "score": 80,
+          "brands": 28,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "코웨이",
+              "name": "코웨이"
+            },
+            {
+              "rank": 2,
+              "slug": "sk매직",
+              "name": "SK매직"
+            },
+            {
+              "rank": 3,
+              "slug": "lg전자",
+              "name": "LG전자"
+            }
+          ]
+        },
+        {
+          "slug": "home-water-purifiers-best-general-3",
+          "text": "직수형 정수기 어디 제품이 좋아?",
+          "score": 60,
+          "brands": 68,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "코웨이-아이콘-정수기-3",
+              "name": "코웨이 아이콘 정수기 3"
+            },
+            {
+              "rank": 2,
+              "slug": "lg-퓨리케어-오브제컬렉션-정수기",
+              "name": "LG 퓨리케어 오브제컬렉션 정수기"
+            },
+            {
+              "rank": 3,
+              "slug": "sk매직-초소형-플러스",
+              "name": "SK매직 초소형 플러스"
+            }
+          ]
+        },
+        {
+          "slug": "home-water-purifiers-best-general-4",
+          "text": "필터 직접 갈아 쓰는 셀프관리 정수기 추천해 줘",
+          "score": 40,
+          "brands": 78,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "코웨이-아이콘-정수기-3",
+              "name": "코웨이 아이콘 정수기 3"
+            },
+            {
+              "rank": 2,
+              "slug": "코웨이-아이콘-2-정수기",
+              "name": "코웨이 아이콘 2 정수기"
+            },
+            {
+              "rank": 3,
+              "slug": "삼성-비스포크-ai-정수기",
+              "name": "삼성 비스포크 AI 정수기"
+            }
+          ]
+        },
+        {
+          "slug": "home-water-purifiers-transactional-general",
+          "text": "렌탈 말고 사서 쓰기 좋은 가성비 정수기 뭐 있어?",
+          "score": 20,
+          "brands": 81,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "브리타-마렐라xl",
+              "name": "브리타 마렐라XL"
+            },
+            {
+              "rank": 2,
+              "slug": "퓨어발란스-무전원-직수-정수기",
+              "name": "퓨어발란스 무전원 직수 정수기"
+            },
+            {
+              "rank": 3,
+              "slug": "브리타",
+              "name": "브리타"
+            }
+          ]
+        },
+        {
+          "slug": "home-water-purifiers-best-general-5",
+          "text": "원룸에 두기 좋은 소형 냉온정수기 추천해 줘",
+          "score": 0,
+          "brands": 61,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "쿠쿠-인스퓨어-mini100-정수기",
+              "name": "쿠쿠 인스퓨어 MINI100 정수기"
+            },
+            {
+              "rank": 2,
+              "slug": "sk매직-초소형-플러스-직수-정수기",
+              "name": "SK매직 초소형 플러스 직수 정수기"
+            },
+            {
+              "rank": 3,
+              "slug": "코웨이-아이콘-얼음정수기-미니",
+              "name": "코웨이 아이콘 얼음정수기 미니"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "products-home-air",
+      "name": "공기청정기 및 냉난방 가전",
+      "shortName": "공기청정기",
+      "totalBrands": 338,
+      "questionCount": 8,
+      "rankings": [
+        {
+          "rank": 1,
+          "slug": "lg전자",
+          "name": "LG전자",
+          "score": 143.8
+        },
+        {
+          "rank": 2,
+          "slug": "samsung-electronics-2",
+          "name": "Samsung Electronics",
+          "score": 117.9
+        },
+        {
+          "rank": 3,
+          "slug": "위닉스",
+          "name": "위닉스",
+          "score": 104.1
+        },
+        {
+          "rank": 4,
+          "slug": "경동나비엔",
+          "name": "경동나비엔",
+          "score": 96.7
+        },
+        {
+          "rank": 5,
+          "slug": "캐리어",
+          "name": "캐리어",
+          "score": 72.3
+        },
+        {
+          "rank": 6,
+          "slug": "일월",
+          "name": "일월",
+          "score": 66.5
+        },
+        {
+          "rank": 7,
+          "slug": "파세코",
+          "name": "파세코",
+          "score": 64.9
+        },
+        {
+          "rank": 8,
+          "slug": "스팀보이",
+          "name": "스팀보이",
+          "score": 59.7
+        },
+        {
+          "rank": 9,
+          "slug": "코웨이",
+          "name": "코웨이",
+          "score": 57.5
+        },
+        {
+          "rank": 10,
+          "slug": "lg-퓨리케어-360-플러스-as305dwwa",
+          "name": "LG 퓨리케어 360° 플러스 AS305DWWA",
+          "score": 54.7
+        },
+        {
+          "rank": 11,
+          "slug": "lg-휘센",
+          "name": "LG 휘센",
+          "score": 50.3
+        },
+        {
+          "rank": 12,
+          "slug": "위닉스-타워-프라임-플러스",
+          "name": "위닉스 타워 프라임 플러스",
+          "score": 42.4
+        },
+        {
+          "rank": 13,
+          "slug": "쿠쿠",
+          "name": "쿠쿠",
+          "score": 42.1
+        },
+        {
+          "rank": 14,
+          "slug": "위닉스-제로-s",
+          "name": "위닉스 제로 S",
+          "score": 39.5
+        },
+        {
+          "rank": 15,
+          "slug": "lg-퓨리케어-360-hit",
+          "name": "LG 퓨리케어 360° Hit",
+          "score": 37.4
+        },
+        {
+          "rank": 16,
+          "slug": "위닉스-뽀송-제습기-제품군",
+          "name": "위닉스 뽀송 제습기 제품군",
+          "score": 29.4
+        },
+        {
+          "rank": 17,
+          "slug": "귀뚜라미",
+          "name": "귀뚜라미",
+          "score": 28.9
+        },
+        {
+          "rank": 18,
+          "slug": "삼성",
+          "name": "삼성",
+          "score": 27.3
+        },
+        {
+          "rank": 19,
+          "slug": "쿠쿠-인스퓨어-헤리티지",
+          "name": "쿠쿠 인스퓨어 헤리티지",
+          "score": 25.4
+        },
+        {
+          "rank": 20,
+          "slug": "삼성전자-블루스카이-3100",
+          "name": "삼성전자 블루스카이 3100",
+          "score": 24.9
+        }
+      ],
+      "questions": [
+        {
+          "slug": "home-air-best-humidity",
+          "text": "제습기 어디 브랜드가 좋아?",
+          "score": 93,
+          "brands": 25,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "lg전자",
+              "name": "LG전자"
+            },
+            {
+              "rank": 2,
+              "slug": "위닉스",
+              "name": "위닉스"
+            },
+            {
+              "rank": 3,
+              "slug": "lg-휘센",
+              "name": "LG 휘센"
+            }
+          ]
+        },
+        {
+          "slug": "air-purifiers-offer-value-money-ko",
+          "text": "가성비 좋은 공기청정기는?",
+          "score": 80,
+          "brands": 61,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "위닉스-제로-s",
+              "name": "위닉스 제로 S"
+            },
+            {
+              "rank": 2,
+              "slug": "삼성전자-블루스카이-3100",
+              "name": "삼성전자 블루스카이 3100"
+            },
+            {
+              "rank": 3,
+              "slug": "lg-퓨리케어-360-hit",
+              "name": "LG 퓨리케어 360° Hit"
+            }
+          ]
+        },
+        {
+          "slug": "home-air-best-fan",
+          "text": "서큘레이터 추천해 줘",
+          "score": 57,
+          "brands": 68,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "루메나-fan-grande-2",
+              "name": "루메나 FAN GRANDE 2"
+            },
+            {
+              "rank": 2,
+              "slug": "신일전자-bldc-에어-서큘레이터",
+              "name": "신일전자 BLDC 에어 서큘레이터"
+            },
+            {
+              "rank": 3,
+              "slug": "신일-air-s11-sif-dh09wh",
+              "name": "신일 air S11 (SIF-DH09WH)"
+            }
+          ]
+        },
+        {
+          "slug": "home-air-best-pet",
+          "text": "강아지 털이나 냄새 잘 잡아주는 펫 공기청정기 추천해 줘",
+          "score": 47,
+          "brands": 55,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "삼성-bespoke-큐브-air-펫케어",
+              "name": "삼성 BESPOKE 큐브 Air 펫케어"
+            },
+            {
+              "rank": 2,
+              "slug": "필립스-ac3360-11",
+              "name": "필립스 AC3360/11"
+            },
+            {
+              "rank": 3,
+              "slug": "lg-퓨리케어-360-알파-up-펫전용-as204n",
+              "name": "LG 퓨리케어 360 알파 UP 펫전용 AS204N"
+            }
+          ]
+        },
+        {
+          "slug": "home-air-best-portable",
+          "text": "창문형 에어컨 괜찮은 브랜드 추천해 줘",
+          "score": 41,
+          "brands": 17,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "파세코",
+              "name": "파세코"
+            },
+            {
+              "rank": 2,
+              "slug": "samsung-electronics-2",
+              "name": "Samsung Electronics"
+            },
+            {
+              "rank": 3,
+              "slug": "lg전자",
+              "name": "LG전자"
+            }
+          ]
+        },
+        {
+          "slug": "home-air-transactional-maintenance",
+          "text": "공기청정기 렌탈 어디가 좋아?",
+          "score": 36,
+          "brands": 77,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "코웨이",
+              "name": "코웨이"
+            },
+            {
+              "rank": 2,
+              "slug": "lg전자",
+              "name": "LG전자"
+            },
+            {
+              "rank": 3,
+              "slug": "쿠쿠",
+              "name": "쿠쿠"
+            }
+          ]
+        },
+        {
+          "slug": "home-air-best-large-space",
+          "text": "거실용 대형 공기청정기 추천해 줘",
+          "score": 24,
+          "brands": 68,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "lg-퓨리케어-360-플러스-as305dwwa",
+              "name": "LG 퓨리케어 360° 플러스 AS305DWWA"
+            },
+            {
+              "rank": 2,
+              "slug": "위닉스-타워-프라임-플러스",
+              "name": "위닉스 타워 프라임 플러스"
+            },
+            {
+              "rank": 3,
+              "slug": "쿠쿠-인스퓨어-헤리티지",
+              "name": "쿠쿠 인스퓨어 헤리티지"
+            }
+          ]
+        },
+        {
+          "slug": "home-air-best-heating",
+          "text": "온수매트 좋은 브랜드 추천해 줘",
+          "score": 0,
+          "brands": 17,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "경동나비엔",
+              "name": "경동나비엔"
+            },
+            {
+              "rank": 2,
+              "slug": "일월",
+              "name": "일월"
+            },
+            {
+              "rank": 3,
+              "slug": "스팀보이",
+              "name": "스팀보이"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "products-home-vacuums",
+      "name": "청소기 및 로봇청소기",
+      "shortName": "청소기",
+      "totalBrands": 427,
+      "questionCount": 8,
+      "rankings": [
+        {
+          "rank": 1,
+          "slug": "로보락-s10-maxv-ultra",
+          "name": "로보락 S10 MaxV Ultra",
+          "score": 66.9
+        },
+        {
+          "rank": 2,
+          "slug": "lg전자",
+          "name": "LG전자",
+          "score": 66.3
+        },
+        {
+          "rank": 3,
+          "slug": "dyson-2",
+          "name": "Dyson",
+          "score": 57.1
+        },
+        {
+          "rank": 4,
+          "slug": "samsung-electronics-2",
+          "name": "Samsung Electronics",
+          "score": 52.8
+        },
+        {
+          "rank": 5,
+          "slug": "lg전자-코드제로-a5",
+          "name": "LG전자 코드제로 A5",
+          "score": 51.1
+        },
+        {
+          "rank": 6,
+          "slug": "삼성-비스포크-ai-스팀-울트라",
+          "name": "삼성 비스포크 AI 스팀 울트라",
+          "score": 45.3
+        },
+        {
+          "rank": 7,
+          "slug": "파나소닉-mc-dc10w",
+          "name": "파나소닉 MC-DC10W",
+          "score": 44.2
+        },
+        {
+          "rank": 8,
+          "slug": "삼성-비스포크-ai-제트-시리즈",
+          "name": "삼성 비스포크 AI 제트 시리즈",
+          "score": 40.1
+        },
+        {
+          "rank": 9,
+          "slug": "샤오미-미지아-무선-핸디-청소기",
+          "name": "샤오미 미지아 무선 핸디 청소기",
+          "score": 35.7
+        },
+        {
+          "rank": 10,
+          "slug": "로보락-f25-ultra",
+          "name": "로보락 F25 Ultra",
+          "score": 32.6
+        },
+        {
+          "rank": 11,
+          "slug": "디베아-allnew22000",
+          "name": "디베아 ALLNEW22000+",
+          "score": 30.2
+        },
+        {
+          "rank": 12,
+          "slug": "한경희-hevs-d100",
+          "name": "한경희 HEVS-D100",
+          "score": 29.1
+        },
+        {
+          "rank": 13,
+          "slug": "샤오미-g20-lite",
+          "name": "샤오미 G20 Lite",
+          "score": 28.1
+        },
+        {
+          "rank": 14,
+          "slug": "디베아",
+          "name": "디베아",
+          "score": 27.9
+        },
+        {
+          "rank": 15,
+          "slug": "아이닉-i50-아이타워",
+          "name": "아이닉 i50 아이타워",
+          "score": 27.7
+        },
+        {
+          "rank": 16,
+          "slug": "한경희-uv-침구청소기",
+          "name": "한경희 UV 침구청소기",
+          "score": 26.7
+        },
+        {
+          "rank": 17,
+          "slug": "dreame-l40s-pro-ultra",
+          "name": "Dreame L40s Pro Ultra",
+          "score": 26.3
+        },
+        {
+          "rank": 18,
+          "slug": "미니센-무선-미니-청소기",
+          "name": "미니센 무선 미니 청소기",
+          "score": 26.0
+        },
+        {
+          "rank": 19,
+          "slug": "레이캅-코드리스-uv-레니-무선-침구청소기-rjs2-100",
+          "name": "레이캅 코드리스 UV 레니 무선 침구청소기 (RJS2-100)",
+          "score": 25.7
+        },
+        {
+          "rank": 20,
+          "slug": "에코백스-t50-프로-옴니",
+          "name": "에코백스 T50 프로 옴니",
+          "score": 25.6
+        },
+        {
+          "rank": 21,
+          "slug": "shark-2",
+          "name": "Shark",
+          "score": 24.2
+        },
+        {
+          "rank": 22,
+          "slug": "lg-코드제로-오브제컬렉션-a9s",
+          "name": "LG 코드제로 오브제컬렉션 A9S",
+          "score": 23.7
+        },
+        {
+          "rank": 23,
+          "slug": "삼성",
+          "name": "삼성",
+          "score": 23.3
+        },
+        {
+          "rank": 24,
+          "slug": "로보락",
+          "name": "로보락",
+          "score": 22.9
+        },
+        {
+          "rank": 25,
+          "slug": "비브르-스톰파워-v50",
+          "name": "비브르 스톰파워 V50",
+          "score": 22.0
+        },
+        {
+          "rank": 26,
+          "slug": "dyson-v15-detect",
+          "name": "다이슨 V15 Detect",
+          "score": 21.6
+        },
+        {
+          "rank": 27,
+          "slug": "홈플래닛-무선-핸디-청소기",
+          "name": "홈플래닛 무선 핸디 청소기",
+          "score": 21.5
+        },
+        {
+          "rank": 28,
+          "slug": "dreame",
+          "name": "Dreame",
+          "score": 21.3
+        },
+        {
+          "rank": 29,
+          "slug": "디베아-dibea-the-new",
+          "name": "디베아 (DIBEA) THE NEW",
+          "score": 21.2
+        },
+        {
+          "rank": 30,
+          "slug": "드리미-x1-slim",
+          "name": "드리미 X1 Slim",
+          "score": 21.2
+        }
+      ],
+      "questions": [
+        {
+          "slug": "home-vacuums-best-cordless-stick",
+          "text": "흡입력 좋은 무선청소기 추천해 줘",
+          "score": 72,
+          "brands": 75,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "삼성-비스포크-ai-제트-시리즈",
+              "name": "삼성 비스포크 AI 제트 시리즈"
+            },
+            {
+              "rank": 2,
+              "slug": "삼성-bespoke-jet-ai",
+              "name": "삼성 Bespoke Jet AI"
+            },
+            {
+              "rank": 3,
+              "slug": "lg-코드제로-오브제컬렉션-a9s",
+              "name": "LG 코드제로 오브제컬렉션 A9S"
+            }
+          ]
+        },
+        {
+          "slug": "home-vacuums-best-robot-vacuum",
+          "text": "물걸레까지 되는 올인원 로봇청소기 추천해 줘",
+          "score": 67,
+          "brands": 65,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "로보락-s10-maxv-ultra",
+              "name": "로보락 S10 MaxV Ultra"
+            },
+            {
+              "rank": 2,
+              "slug": "삼성-비스포크-ai-스팀-울트라",
+              "name": "삼성 비스포크 AI 스팀 울트라"
+            },
+            {
+              "rank": 3,
+              "slug": "dreame-l40s-pro-ultra",
+              "name": "Dreame L40s Pro Ultra"
+            }
+          ]
+        },
+        {
+          "slug": "budget-friendly-vacuum-cleaners-ko",
+          "text": "가성비 좋은 청소기는?",
+          "score": 65,
+          "brands": 89,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "디베아-allnew22000",
+              "name": "디베아 ALLNEW22000+"
+            },
+            {
+              "rank": 2,
+              "slug": "아이닉-i50-아이타워",
+              "name": "아이닉 i50 아이타워"
+            },
+            {
+              "rank": 3,
+              "slug": "샤오미-g20-lite",
+              "name": "샤오미 G20 Lite"
+            }
+          ]
+        },
+        {
+          "slug": "home-vacuums-best-wet-dry-mop",
+          "text": "물걸레 청소기 괜찮은 거 추천해 줘",
+          "score": 64,
+          "brands": 90,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "로보락-f25-ultra",
+              "name": "로보락 F25 Ultra"
+            },
+            {
+              "rank": 2,
+              "slug": "드리미-h12-pro-flexreach",
+              "name": "드리미 H12 Pro FlexReach"
+            },
+            {
+              "rank": 3,
+              "slug": "로보락-s10-maxv-ultra",
+              "name": "로보락 S10 MaxV Ultra"
+            }
+          ]
+        },
+        {
+          "slug": "home-vacuums-best-general",
+          "text": "청소기 어디 브랜드가 제일 좋아?",
+          "score": 43,
+          "brands": 24,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "lg전자",
+              "name": "LG전자"
+            },
+            {
+              "rank": 2,
+              "slug": "dyson-2",
+              "name": "Dyson"
+            },
+            {
+              "rank": 3,
+              "slug": "samsung-electronics-2",
+              "name": "Samsung Electronics"
+            }
+          ]
+        },
+        {
+          "slug": "home-vacuums-best-bed-cleaning",
+          "text": "침구 청소기 추천해 줘",
+          "score": 42,
+          "brands": 41,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "파나소닉-mc-dc10w",
+              "name": "파나소닉 MC-DC10W"
+            },
+            {
+              "rank": 2,
+              "slug": "한경희-hevs-d100",
+              "name": "한경희 HEVS-D100"
+            },
+            {
+              "rank": 3,
+              "slug": "한경희-uv-침구청소기",
+              "name": "한경희 UV 침구청소기"
+            }
+          ]
+        },
+        {
+          "slug": "home-vacuums-best-cordless-stick-2",
+          "text": "가벼운 무선청소기 추천해 줘",
+          "score": 37,
+          "brands": 87,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "lg전자-코드제로-a5",
+              "name": "LG전자 코드제로 A5"
+            },
+            {
+              "rank": 2,
+              "slug": "삼성-제트-핏",
+              "name": "삼성 제트 핏"
+            },
+            {
+              "rank": 3,
+              "slug": "홈리아-차이슨-초경량-무선청소기",
+              "name": "홈리아 차이슨 초경량 무선청소기"
+            }
+          ]
+        },
+        {
+          "slug": "home-vacuums-transactional-cordless-stick",
+          "text": "가성비 좋은 핸디 청소기 추천해 줘",
+          "score": 7,
+          "brands": 67,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "샤오미-미지아-무선-핸디-청소기",
+              "name": "샤오미 미지아 무선 핸디 청소기"
+            },
+            {
+              "rank": 2,
+              "slug": "미니센-무선-미니-청소기",
+              "name": "미니센 무선 미니 청소기"
+            },
+            {
+              "rank": 3,
+              "slug": "디에스가추몰-충전식-무선-멀티-핸디-청소기",
+              "name": "디에스가추몰 충전식 무선 멀티 핸디 청소기"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "products-beauty-oral",
+      "name": "구강 케어",
+      "shortName": "구강케어",
+      "totalBrands": 414,
+      "questionCount": 8,
+      "rankings": [
+        {
+          "rank": 1,
+          "slug": "philips-sonicare",
+          "name": "Philips Sonicare",
+          "score": 88.3
+        },
+        {
+          "rank": 2,
+          "slug": "aq-230",
+          "name": "AQ-230",
+          "score": 42.2
+        },
+        {
+          "rank": 3,
+          "slug": "센소다인-엑스트라-화이트",
+          "name": "센소다인 엑스트라 화이트",
+          "score": 41.7
+        },
+        {
+          "rank": 4,
+          "slug": "오랄비-글라이드-딥-클린",
+          "name": "오랄비 글라이드 딥 클린",
+          "score": 39.0
+        },
+        {
+          "rank": 5,
+          "slug": "리스테린-쿨민트-마우스워시",
+          "name": "리스테린 쿨민트 마우스워시",
+          "score": 38.1
+        },
+        {
+          "rank": 6,
+          "slug": "오아-클린이워터b-oor-006wh",
+          "name": "오아 클린이워터B (OOR-006WH)",
+          "score": 36.8
+        },
+        {
+          "rank": 7,
+          "slug": "테라브레스-오랄린스",
+          "name": "테라브레스 오랄린스",
+          "score": 35.4
+        },
+        {
+          "rank": 8,
+          "slug": "쿤달-딥-클린-이중미세모",
+          "name": "쿤달 딥 클린 이중미세모",
+          "score": 28.8
+        },
+        {
+          "rank": 9,
+          "slug": "센소다인-오리지날-플러스",
+          "name": "센소다인 오리지날 플러스",
+          "score": 27.8
+        },
+        {
+          "rank": 10,
+          "slug": "리스테린",
+          "name": "리스테린",
+          "score": 27.3
+        },
+        {
+          "rank": 11,
+          "slug": "테라브레스-마일드민트",
+          "name": "테라브레스 마일드민트",
+          "score": 26.2
+        },
+        {
+          "rank": 12,
+          "slug": "센소다인-오리지널",
+          "name": "센소다인 오리지널",
+          "score": 25.6
+        },
+        {
+          "rank": 13,
+          "slug": "ew-dj26",
+          "name": "EW-DJ26",
+          "score": 24.2
+        },
+        {
+          "rank": 14,
+          "slug": "유시몰-화이트닝-치약",
+          "name": "유시몰 화이트닝 치약",
+          "score": 23.3
+        },
+        {
+          "rank": 15,
+          "slug": "동국제약-덴트릭스-잇몸플러스",
+          "name": "동국제약 덴트릭스 잇몸플러스",
+          "score": 22.7
+        },
+        {
+          "rank": 16,
+          "slug": "큐라덴-cs-5460",
+          "name": "큐라덴 CS 5460",
+          "score": 22.6
+        },
+        {
+          "rank": 17,
+          "slug": "오클린",
+          "name": "오클린",
+          "score": 22.0
+        },
+        {
+          "rank": 18,
+          "slug": "센소다인",
+          "name": "센소다인",
+          "score": 21.4
+        },
+        {
+          "rank": 19,
+          "slug": "플랙커스-마이크로민트-치실",
+          "name": "플랙커스 마이크로민트 치실",
+          "score": 20.6
+        },
+        {
+          "rank": 20,
+          "slug": "오랄비-초미세모-벨벳-잇몸케어-칫솔",
+          "name": "오랄비 초미세모 벨벳 잇몸케어 칫솔",
+          "score": 20.5
+        }
+      ],
+      "questions": [
+        {
+          "slug": "beauty-oral-best-whitening-toothpaste",
+          "text": "미백 효과 좋은 치약 추천해 줘",
+          "score": 90,
+          "brands": 66,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "센소다인-엑스트라-화이트",
+              "name": "센소다인 엑스트라 화이트"
+            },
+            {
+              "rank": 2,
+              "slug": "유시몰-화이트닝-치약",
+              "name": "유시몰 화이트닝 치약"
+            },
+            {
+              "rank": 3,
+              "slug": "뷰센-28",
+              "name": "뷰센 28"
+            }
+          ]
+        },
+        {
+          "slug": "beauty-oral-best-gum-care",
+          "text": "잇몸 건강에 좋은 치약 추천해 줘",
+          "score": 71,
+          "brands": 61,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "동국제약-덴트릭스-잇몸플러스",
+              "name": "동국제약 덴트릭스 잇몸플러스"
+            },
+            {
+              "rank": 2,
+              "slug": "잇치",
+              "name": "잇치"
+            },
+            {
+              "rank": 3,
+              "slug": "파로돈탁스-클래식-검케어-치약",
+              "name": "파로돈탁스 클래식 검케어 치약"
+            }
+          ]
+        },
+        {
+          "slug": "beauty-oral-best-dental-floss",
+          "text": "쓰기 편한 치실 추천해 줘",
+          "score": 57,
+          "brands": 63,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "오랄비-글라이드-딥-클린",
+              "name": "오랄비 글라이드 딥 클린"
+            },
+            {
+              "rank": 2,
+              "slug": "플랙커스-마이크로민트-치실",
+              "name": "플랙커스 마이크로민트 치실"
+            },
+            {
+              "rank": 3,
+              "slug": "시스테마-스펀지-치실",
+              "name": "시스테마 스펀지 치실"
+            }
+          ]
+        },
+        {
+          "slug": "beauty-oral-best-mouthwash",
+          "text": "입냄새 제거에 제일 효과 좋은 구강청결제 추천해 줘",
+          "score": 53,
+          "brands": 42,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "리스테린-쿨민트-마우스워시",
+              "name": "리스테린 쿨민트 마우스워시"
+            },
+            {
+              "rank": 2,
+              "slug": "테라브레스-오랄린스",
+              "name": "테라브레스 오랄린스"
+            },
+            {
+              "rank": 3,
+              "slug": "리스테린",
+              "name": "리스테린"
+            }
+          ]
+        },
+        {
+          "slug": "oral-care-products-sensitive-teeth-ko",
+          "text": "시린 이에 좋은 구강 케어 제품은?",
+          "score": 41,
+          "brands": 58,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "센소다인-오리지날-플러스",
+              "name": "센소다인 오리지날 플러스"
+            },
+            {
+              "rank": 2,
+              "slug": "센소다인-오리지널",
+              "name": "센소다인 오리지널"
+            },
+            {
+              "rank": 3,
+              "slug": "센소다인-멀티케어",
+              "name": "센소다인 멀티케어"
+            }
+          ]
+        },
+        {
+          "slug": "beauty-oral-best-water-flosser",
+          "text": "휴대용 구강세정기 추천해 줘",
+          "score": 30,
+          "brands": 47,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "aq-230",
+              "name": "AQ-230"
+            },
+            {
+              "rank": 2,
+              "slug": "오아-클린이워터b-oor-006wh",
+              "name": "오아 클린이워터B (OOR-006WH)"
+            },
+            {
+              "rank": 3,
+              "slug": "ew-dj26",
+              "name": "EW-DJ26"
+            }
+          ]
+        },
+        {
+          "slug": "beauty-oral-best-electric-toothbrush",
+          "text": "음파 전동칫솔 좋은 브랜드 추천해 줘",
+          "score": 29,
+          "brands": 27,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "philips-sonicare",
+              "name": "Philips Sonicare"
+            },
+            {
+              "rank": 2,
+              "slug": "오클린",
+              "name": "오클린"
+            },
+            {
+              "rank": 3,
+              "slug": "oa",
+              "name": "Oa"
+            }
+          ]
+        },
+        {
+          "slug": "beauty-oral-best-toothbrush",
+          "text": "부드러운 미세모 칫솔 추천해 줘",
+          "score": 29,
+          "brands": 69,
+          "top": [
+            {
+              "rank": 1,
+              "slug": "쿤달-딥-클린-이중미세모",
+              "name": "쿤달 딥 클린 이중미세모"
+            },
+            {
+              "rank": 2,
+              "slug": "큐라덴-cs-5460",
+              "name": "큐라덴 CS 5460"
+            },
+            {
+              "rank": 3,
+              "slug": "오랄비-초미세모-벨벳-잇몸케어-칫솔",
+              "name": "오랄비 초미세모 벨벳 잇몸케어 칫솔"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

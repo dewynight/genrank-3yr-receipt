@@ -1,0 +1,24 @@
+{
+  "name": "genrank-3yr-receipt",
+  "version": "0.1.0",
+  "private": true,
+  "description": "3년 진짜 영수증 — 본체 가격만 보면 놓치는 3년 소모품 비용 영수증 (Source: GenRank.com)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.1.2"
+  }
+}
