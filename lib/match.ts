@@ -41,12 +41,12 @@ export function findRankingForModel<T extends RankableName>(model: ConsumableMod
     });
     if (contained) return contained;
   }
+  // Brand-level fallback only when the ranking row IS the brand entity (e.g. "LG전자").
+  // Substring matching used to attach an unrelated product whose name merely contained the
+  // brand (e.g. "Philips Daily Collection HD7461/20" for a Philips 1000 series coffee machine).
   const brandNorm = normalizeName(model.brand);
   if (brandNorm.length >= 3) {
-    const byBrand = rankings.find((r) => {
-      const rn = normalizeName(r.name);
-      return rn === brandNorm || rn.includes(brandNorm) || brandNorm.includes(rn);
-    });
+    const byBrand = rankings.find((r) => normalizeName(r.name) === brandNorm);
     if (byBrand) return byBrand;
   }
   const modelTokens = tokens(model.genrankName ?? model.name);

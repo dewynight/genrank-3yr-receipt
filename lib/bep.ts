@@ -25,6 +25,8 @@ export interface BepModel {
   /** Won per calendar day at the current usage. */
   dailyCost: number;
   total3y: number;
+  /** Consumable purchases over the horizon rounded up (same basis as the receipt 3년 총액). */
+  totalUnits: number;
   /** Continuous cumulative total at day d (본체 + 하루 소모품비 × d). */
   atDay: (day: number) => number;
 }
@@ -78,6 +80,7 @@ function toBepModel(quote: ModelQuote, usage: number, period: 'day' | 'month' | 
     bodyPrice: quote.bodyPrice,
     dailyCost,
     total3y: quote.total,
+    totalUnits: quote.totalUnits,
     atDay: (day: number) => quote.bodyPrice + dailyCost * day,
   };
 }

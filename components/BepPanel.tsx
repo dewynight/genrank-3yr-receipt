@@ -105,7 +105,7 @@ export function BepPanel({
               </>
             ) : (
               <>
-                3년 내 역전 없음 <small>(연속 기준 약 {formatInt(result.crossDay)}일째 예상)</small>
+                연속 누적 기준 3년 내 역전 없음 <small>(약 {formatInt(result.crossDay)}일째 예상)</small>
               </>
             )}
           </p>
@@ -129,7 +129,7 @@ export function BepPanel({
                 aria-label={
                   result.status === 'cross'
                     ? `${result.cheap.modelName}과 ${result.expensive.modelName}의 누적 총액은 구매 후 약 ${result.crossDay}일째에 역전됩니다.`
-                    : `${result.cheap.modelName}과 ${result.expensive.modelName}의 누적 총액은 3년 안에 역전되지 않습니다.`
+                    : `${result.cheap.modelName}과 ${result.expensive.modelName}의 연속 누적 총액은 3년 안에 역전되지 않습니다.`
                 }
               >
                 <line x1={PAD.left} y1={chart.y(chart.yMin)} x2={W - PAD.right} y2={chart.y(chart.yMin)} stroke="#b8a98c" strokeWidth="1" />
@@ -191,10 +191,10 @@ export function BepPanel({
               </svg>
               <figcaption className="bep-legend">
                 <span>
-                  <i className="bep-swatch bep-swatch-cheap" /> {result.cheap.modelName} (3년 총액 {formatWon(result.cheap.total3y)})
+                  <i className="bep-swatch bep-swatch-cheap" /> {result.cheap.modelName} (영수증 3년 총액 {formatWon(result.cheap.total3y)})
                 </span>
                 <span>
-                  <i className="bep-swatch bep-swatch-exp" /> {result.expensive.modelName} (3년 총액 {formatWon(result.expensive.total3y)})
+                  <i className="bep-swatch bep-swatch-exp" /> {result.expensive.modelName} (영수증 3년 총액 {formatWon(result.expensive.total3y)})
                 </span>
               </figcaption>
             </figure>
@@ -203,7 +203,13 @@ export function BepPanel({
           <p className="bep-interpret">
             {result.status === 'cross'
               ? `처음 ${formatInt(result.bodyGap ?? 0)}원 더 비싼 본체를 사도, 하루 ${formatInt(Math.round(result.dailyGap ?? 0))}원씩 소모품비를 덜 써서 약 ${formatInt(result.crossDay)}일 만에 따라잡습니다. 그 뒤로는 ${result.expensive.modelName}의 누적 총액이 더 낮아집니다.`
-              : `${result.cheap.modelName}이(가) 본체는 ${formatInt(result.bodyGap ?? 0)}원 싸고 하루 소모품비도 ${formatInt(Math.round(result.dailyGap ?? 0))}원 적어, 3년(1,095일) 안에는 총액이 뒤집히지 않습니다.`}
+              : `${result.cheap.modelName}이(가) 본체는 ${formatInt(result.bodyGap ?? 0)}원 싸지만 하루 소모품비는 ${formatInt(Math.round(result.dailyGap ?? 0))}원 더 들어서, 연속 누적으로 매일 쌓으면 3년(${formatInt(result.horizonDays)}일) 안에는 총액이 역전되지 않습니다(약 ${formatInt(result.crossDay)}일째 예상).${
+                  result.expensive.total3y < result.cheap.total3y
+                    ? ` 한편 영수증 3년 총액은 소모품 구매 횟수를 올림해 계산하므로, 영수증 기준으로는 ${result.expensive.modelName} ${formatWon(result.expensive.total3y)}이 ${result.cheap.modelName} ${formatWon(result.cheap.total3y)}보다 이미 ${formatWon(result.cheap.total3y - result.expensive.total3y)} 낮게 나옵니다(3년 구매 ${formatInt(result.cheap.totalUnits)}회 vs ${formatInt(result.expensive.totalUnits)}회).`
+                    : result.expensive.total3y > result.cheap.total3y
+                      ? ` 영수증 3년 총액(구매 횟수 올림) 기준으로도 ${result.cheap.modelName} ${formatWon(result.cheap.total3y)}이 ${result.expensive.modelName} ${formatWon(result.expensive.total3y)}보다 낮습니다.`
+                      : ` 영수증 3년 총액(구매 횟수 올림) 기준으로는 두 모델 모두 ${formatWon(result.cheap.total3y)}입니다.`
+                }`}
           </p>
         </>
       ) : null}
