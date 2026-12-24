@@ -2,13 +2,18 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { CategoryIcon } from '@/components/CategoryIcon';
+import { GapIndexBoard, type GapBoardCategory } from '@/components/GapIndexBoard';
 import { JsonLd } from '@/components/JsonLd';
 import { ReceiptCalculator, type CategoryBundle } from '@/components/ReceiptCalculator';
-import { quoteModel } from '@/lib/calc';
+import { ShelfSection } from '@/components/ShelfSection';
+import { computeBep } from '@/lib/bep';
+import { periodLabel, quoteModel } from '@/lib/calc';
 import { CATEGORY_CONFIGS, DEFAULT_CATEGORY_KEY, getCategoryConfig, type CategoryConfig } from '@/lib/categories';
 import { PRICE_BASIS_LABEL } from '@/lib/copy';
 import { CONSUMABLES, HORIZON_YEARS, getConsumablesCategory, isPlaceholderData } from '@/lib/consumables';
-import { curatedMatchesForCategory, getCategoryView, type CategoryView } from '@/lib/data';
+import { kstTodayIso } from '@/lib/dates';
+import { curatedMatchesForCategory, getCategoryView, getRankingsSummary, type CategoryView } from '@/lib/data';
+import { buildGapBoard, computeGapForCategory } from '@/lib/gapIndex';
 import { formatInt, formatWon } from '@/lib/format';
 import { rankEntityNote, sameName } from '@/lib/match';
 import { buildReceiptDescription, buildReceiptTitle } from '@/lib/receipt-text';
@@ -197,6 +202,47 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   const st = await resolveHome(searchParams);
   const tabs = CATEGORY_CONFIGS.map((c) => ({ key: c.key, tabLabel: c.tabLabel }));
 
+  // Weekly AI-Cost Gap index + BEP summary at each category's default usage.
+  const todayIso = kstTodayIso();
+  const gapPairs = await Promise.all(
+    CATEGORY_CONFIGS.map(async (config) => {
+      const category = getConsumablesCategory(config.key);
+      const rankings = await getRankingsSummary(config.key);
+      if (!category || !rankings) return null;
+      const period = category.usagePeriod ?? config.period;
+      const usage = resolveUsage(category, null);
+      const summary = computeGapForCategory({
+        config,
+        category,
+        rankings: rankings.rankings,
+        usage,
+        period,
+        years: HORIZON_YEARS,
+        meta: {
+          weekLabel: rankings.weekLabel,
+          weekStart: rankings.weekStart,
+          source: rankings.source,
+          partialDegraded: false,
+          fetchedAt: rankings.fetchedAt,
+          nextRefreshAt: rankings.nextRefreshAt,
+        },
+      });
+      const quotes = category.models.map((m) => quoteModel(m, usage, period, HORIZON_YEARS));
+      const bep = computeBep({ quotes, usage, period, todayIso, horizonDays: HORIZON_YEARS * 365 });
+      const item: GapBoardCategory = {
+        key: config.key,
+        label: config.fullLabel,
+        shortLabel: config.tabLabel,
+        summary,
+        bep,
+        defaultUsageLabel: `${periodLabel(period)} ${formatInt(usage)}${category.usageUnit ?? ''}`,
+      };
+      return item;
+    }),
+  );
+  const gapCategories = gapPairs.filter((v): v is GapBoardCategory => v !== null);
+  const gapBoard = buildGapBoard(gapCategories.map((g) => g.summary));
+
   const bundles: Record<string, CategoryBundle> = {};
   for (const c of CATEGORY_CONFIGS) {
     const consumables = getConsumablesCategory(c.key);
@@ -283,7 +329,16 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
           <strong>계속 사야 하는 잉크·캡슐·필터·칫솔모</strong>를 본체값에 3년치로 붙여 계산했습니다. 열전사 영수증은 사용량
           슬라이더에 따라 실시간으로 다시 찍힙니다.
         </p>
+        <p className="hero-position">
+          사기 전엔 <strong>손익분기 역전 시계</strong>, 사고 나서는 <strong>가전 유지비 주치의</strong> — 내 선반에 담고{' '}
+          <strong>.ics 교체 알림</strong>을 받으며, 주간 <strong>AI 괴리 지수</strong>로 AI 추천 순위와 3년 실측 유지비 순위의 차이를
+          추적합니다.
+        </p>
       </section>
+
+      <ShelfSection />
+
+      <GapIndexBoard categories={gapCategories} board={gapBoard} />
 
       <ReceiptCalculator
         tabs={tabs}

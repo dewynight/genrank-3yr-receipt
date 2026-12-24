@@ -10,7 +10,9 @@ import { CATEGORY_CONFIGS, getCategoryConfig } from '@/lib/categories';
 import { PRICE_BASIS_LABEL } from '@/lib/copy';
 import { CONSUMABLES, HORIZON_YEARS, getConsumablesCategory, isPlaceholderData } from '@/lib/consumables';
 import { curatedMatchesForCategory, getCategoryView } from '@/lib/data';
+import { formatKstDateTime, formatKstTime } from '@/lib/dates';
 import { formatInt, formatScore, formatWon } from '@/lib/format';
+import { computeGapForCategory, formatGapSigned } from '@/lib/gapIndex';
 import { buildReceiptDescription } from '@/lib/receipt-text';
 import { siteOrigin } from '@/lib/site';
 import { findSnapshotBrand } from '@/lib/snapshot';
@@ -116,6 +118,22 @@ export default async function CategoryPage({ params }: PageProps) {
   const defaultModel = category.models.find((m) => m.id === modelId) ?? null;
   const defaultQuote = quotesInfo.quotes.find((q) => q.model.id === modelId) ?? null;
   const notedModels = quotesInfo.quotes.filter((q) => Boolean(q.model.note));
+  const gap = computeGapForCategory({
+    config,
+    category,
+    rankings: view.rankings,
+    usage,
+    period,
+    years: HORIZON_YEARS,
+    meta: {
+      weekLabel: view.weekLabel,
+      weekStart: view.weekStart,
+      source: view.rankingsSource,
+      partialDegraded: view.partialDegraded,
+      fetchedAt: view.fetchedAt,
+      nextRefreshAt: view.nextRefreshAt,
+    },
+  });
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -433,6 +451,74 @@ export default async function CategoryPage({ params }: PageProps) {
                 </li>
               ))}
             </ul>
+          </div>
+        </div>
+
+        <div className="gap-cat-panel" id="gap" aria-labelledby="gap-title">
+          <div className="page-section-head">
+            <h3 className="panel-title" id="gap-title">
+              AI 착각 지수 — GenRank 종합 순위 vs 3년 실측 유지비 순위
+            </h3>
+            <span className="page-section-tag">
+              {view.rankingsSource === 'api' ? 'API v2' : '스냅샷'} · {view.weekLabel} · 기본 {periodLabel(period)} {formatInt(usage)}
+              {category.usageUnit ?? ''}
+              {view.fetchedAt ? ` · 캐시 갱신 ${formatKstDateTime(view.fetchedAt)}` : ''}
+              {view.nextRefreshAt ? ` · 다음 갱신 ${formatKstTime(view.nextRefreshAt)} KST` : ''}
+            </span>
+          </div>
+          <p className="page-section-note">
+            괴리 = 3년 유지비 순위(낮을수록 저렴) − GenRank 종합 순위(낮을수록 AI 상위). AI 괴리 지수 = min(100, |괴리| ÷ (비교 모델 수 −
+            1) × 100). 0이면 순위가 일치하고, 100이면 모델 수 안에서 가능한 최대 괴리입니다.
+            {gap.index !== null ? ` 이 카테고리의 지수는 ${gap.index}입니다.` : ''}
+            {gap.unmatched.length > 0
+              ? ` GenRank 순위와 매칭되지 않은 모델(${gap.unmatched.join(', ')})은 지수에서 제외했습니다.`
+              : ''}
+          </p>
+          <div className="table-scroll">
+            <table className="data-table gap-table">
+              <thead>
+                <tr>
+                  <th scope="col">유지비 순위</th>
+                  <th scope="col">모델</th>
+                  <th scope="col" className="num">
+                    3년 총액
+                  </th>
+                  <th scope="col" className="num">
+                    GenRank 종합
+                  </th>
+                  <th scope="col" className="num">
+                    괴리
+                  </th>
+                  <th scope="col" className="num">
+                    AI 괴리 지수
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {gap.rows.map((row) => (
+                  <tr key={row.modelId} className={row.isAlert ? 'is-alert' : undefined}>
+                    <td className={`rank-cell ${row.costRank === 1 ? 'top' : ''}`}>{row.costRank}</td>
+                    <td className="model-cell">
+                      <strong>{row.modelName}</strong>
+                      {row.isAiTopHeaviest ? (
+                        <em className="tag-demo">AI 1위 · 유지비 최고액</em>
+                      ) : row.isAlert ? (
+                        <em className="tag-demo">AI 상위권 · 괴리 경보</em>
+                      ) : null}
+                      <span>
+                        {row.matched
+                          ? `GenRank ${row.genrankName ?? ''} ${row.genrankRank}위 · ${formatScore(row.genrankScore)}점`
+                          : 'GenRank 상위 30위 밖(매칭 없음)'}
+                      </span>
+                    </td>
+                    <td className="num">{formatWon(row.costTotal)}</td>
+                    <td className="num">{row.matched ? `${row.genrankRank}위 · ${formatScore(row.genrankScore)}점` : '—'}</td>
+                    <td className="num">{formatGapSigned(row.gap)}</td>
+                    <td className="num">{row.gapIndex ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </section>

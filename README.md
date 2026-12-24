@@ -6,6 +6,8 @@ GenRank.com AI 추천 순위와 공식몰 실측 가격으로 계산해 **열전
 - 핵심 질문: **"GenRank 카테고리 종합 1위(전체 질문 합산) vs 유지비를 물으면 1위 — 본체 가격만 보면 놓치는 3년 소모품 영수증"**
   · 6개 카테고리 중 5개에서 두 1위가 다르고, 기본 가정에서 두 모델의 3년 총액 차이까지 첫 화면에 나란히 보여 줍니다
   (프린터: 캐논 1,446,660원 vs 엡손 296,600원 = 4.9배 차이 1,150,060원, 커피머신: 555,840원 차이).
+- **v4 포지셔닝**: 단순 영수증 계산기를 넘어 **「사기 전 손익분기 역전 시계 + 사고 나서 지키는 가전 유지비 주치의(주간 GenRank AI 괴리 지수)」** —
+  내 가전 선반(localStorage·공유 URL), RFC 5545 `.ics` 반복 교체 알림, 손익분기 역전일(BEP) SVG 차트, 주간 AI 괴리 지수, 공식몰 정품 소모품 링크, 390px 모바일 하단 3버튼 바를 포함합니다.
 - 법적 안전 카피: "미끼"·"속였다" 같은 단정 없이 **"본체만 보고 샀을 때, 3년 뒤 영수증은 다르다"**처럼 사실만 서술합니다.
 - 출처: 모든 화면에 **`Source: GenRank.com`** 및 `genrank.com/ko-kr/c/...`, `/e/...`, `/q/...` 원문 링크.
 
@@ -86,7 +88,9 @@ npm run build && npm run start                      # http://localhost:3000
 ### 3-3. GenRank API v2 연동 (`lib/genrank.ts`, `lib/data.ts`)
 
 - `Authorization: Bearer ${process.env.GENRANK_API_KEY}`, `language=ko` 필수. `server-only` 모듈로 클라이언트 import 불가.
-- 모든 요청에 **Data Cache `next: { revalidate: 3600 }`**, 5초 타임아웃(`AbortSignal.timeout`).
+- 모든 요청을 **Next 데이터 캐시 `unstable_cache(..., { revalidate: 3600 })`** 로 1시간 캐시하고, 캐시 엔트리에
+  `fetchedAt`(실제 응답을 받은 시각)·`nextRefreshAt`(fetchedAt + 3600초)을 함께 저장합니다. 5초 타임아웃(`AbortSignal.timeout`).
+  → 화면에 `측정 주 2026-52주 · API 캐시 갱신 2026-12-25 00:54 KST · 다음 갱신 예정 01:54 KST · 1시간(3600초) 캐시 후 자동 갱신`을 표시.
 - 카테고리 1개 뷰를 만들 때 호출하는 엔드포인트(3회):
   1. `GET /categories/{key}/rankings?language=ko&limit=30` — 종합 순위
   2. `GET /categories/{key}/questions?language=ko&limit=30` — 질문 텍스트
@@ -192,19 +196,27 @@ genrank-3yr-receipt/
 │  ├─ api/category/[key]/route.ts  홈 탭 전환용 내부 JSON
 │  ├─ sitemap.ts · robots.ts
 ├─ components/
-│  ├─ ReceiptCalculator.tsx     클라이언트 계산기(탭·슬라이더·모델·URL·공유)
+│  ├─ ReceiptCalculator.tsx     클라이언트 계산기(탭·슬라이더·모델 검색·URL·공유·선반 저장·.ics)
 │  ├─ ReceiptPaper.tsx          열전사 영수증(서버·클라이언트 공용)
 │  ├─ FlipCard.tsx              GenRank 교차 대조 카드
 │  ├─ ShareModal.tsx            공유 모달(복사·OG·X·Escape)
+│  ├─ BepPanel.tsx              v4 손익분기 역전일(BEP) 패널 + 인라인 SVG 교차선 차트
+│  ├─ GapIndexBoard.tsx         v4 홈 상단 AI 착각 지수 보드 + BEP 요약
+│  ├─ ShelfSection.tsx          v4 내 가전 선반(빈 상태·프리셋·수정·삭제·.ics·공유 링크)
+│  ├─ BrandShelfActions.tsx     v4 브랜드 영수증의 선반 저장·.ics·공식몰 버튼
+│  ├─ ShelfBadge.tsx · useShelf.ts  v4 선반 카운트 배지·localStorage 상태 훅
 │  ├─ LinkifiedText.tsx · CategoryIcon.tsx · JsonLd.tsx · SiteHeader.tsx · SiteFooter.tsx
 ├─ lib/
-│  ├─ genrank.ts (server-only API v2 클라이언트 + 쿨다운)
-│  ├─ data.ts    (API/스냅샷 병합 CategoryView·BrandView, React cache)
+│  ├─ genrank.ts (server-only API v2 클라이언트 + unstable_cache fetchedAt + 쿨다운)
+│  ├─ data.ts    (API/스냅샷 병합 CategoryView·BrandView, React cache, getRankingsSummary)
 │  ├─ snapshot.ts · consumables.ts · categories.ts
 │  ├─ calc.ts (순수 계산) · match.ts (모델↔GenRank 매칭) · ui-state.ts · receipt-text.ts
+│  ├─ gapIndex.ts (v4 AI 괴리 지수) · bep.ts (v4 손익분기 역전일) · shelf.ts (v4 선반·토큰·D-day)
+│  ├─ ics.ts (v4 RFC 5545 생성·폴딩) · dates.ts (KST 날짜·D-day) · purchase-links.ts (HTTP 200 검증 링크)
 │  ├─ format.ts · urls.ts · site.ts · og.ts · entityId.ts · types.ts · copy.ts (가격 기준 공통 문구)
 ├─ data/
 │  ├─ consumables.json          실측 22모델 (placeholder: false)
+│  ├─ purchase-links.json       v4 2026-12-25 HTTP 200 재검증 구매 링크 21건
 │  └─ genrank-snapshot.json     2026-52주 공개 페이지 스냅샷
 ├─ assets/fonts/                OG용 서브셋 3종
 └─ .env.example · next.config.ts · tsconfig.json · package.json
@@ -281,3 +293,137 @@ genrank-3yr-receipt/
 - 공식가격 데이터조사 팀이 수집 금지 사이트(네이버쇼핑·다나와·쿠팡·올리브영·코웨이·카카오스토어(한국 네스프레소)·다이슨
   `/dyson/parts/*`)를 접근하지 않고 공식몰·제조사 안내·코스트코 코리아에서 실측한 값만 사용했습니다.
 - 소모품 가격을 확인할 수 없는 모델은 숫자를 지어내지 않고 "소모품 가격 미확인"으로 계산에서 제외합니다.
+
+---
+
+## 11. v4 — 내 가전 선반 · `.ics` 교체 알림 · 손익분기 역전일(BEP) · AI 착각 지수 (2026-12-25)
+
+GenRank 개발 트랙 0612 「3년 진짜 영수증」 55.1/80 심사에서 감점된 항목(사용자와 문제 +5.0 · 핵심 기능 +3.3 ·
+데이터의 새 쓰임 +3.3 · 독창성 +4.2 · 디자인과 만듦새 +3.3 · 안정성·연결 +2.0)에 맞춰 추가한 v4 기능입니다.
+기존 강점(프린터 문서용 토글·공정성 고지·브리타 `(브리타 브랜드)`·로보락 `verified:false` 제외·금지 사이트 0건·`API v2 · 일부 스냅샷`
+정직 표기)은 그대로 유지합니다.
+
+### 11-1. 내 가전 선반 (`lib/shelf.ts`, `components/ShelfSection.tsx`, `components/useShelf.ts`)
+
+- 영수증·비교 화면(홈·카테고리 계산기, 브랜드 영수증)의 **`[내 선반에 저장]`** 버튼(모바일 하단 바에도 `선반 저장`) →
+  현재 카테고리·모델·사용량·구매일(기본 오늘, KST)을 **localStorage**(`genrank-3yr-shelf-v1`, 최대 24개)에 저장합니다.
+- 홈 상단 `#shelf` 섹션(헤더 `내 선반` 배지 카운트)에서 저장한 가전별로
+  - **오늘 기준 누적 소모품비** = `floor(구매 후 지난 날 × 하루 사용량 ÷ 소모품 1회 분량) × 소모품 단가` (교체 횟수·경과일 함께 표시)
+  - **다음 교체일 D-day** = `구매일 + ⌈(이미 지난 교체 횟수 + 1) × 교체 주기(일)⌉`
+  - **3년 만료 잔여일** = `구매일 + 1,095일(3년)` 까지 남은 일수, 3년 내 교체 횟수
+  - 구매일·사용량 **수정**, **삭제**, `.ics` 다운로드, 공식몰 링크, 영수증 보기 링크
+- **빈 상태(Empty State)**: 저장한 가전이 없을 때 안내 문구 + **예시 프리셋 6종 원클릭 추가**(프린터·커피머신·정수기·공기청정기·청소기·구강케어) +
+  “영수증의 [내 선반에 저장]을 누르면 여기에 담깁니다” 안내. localStorage를 쓸 수 없는 환경(시크릿 모드·용량 부족)도 안내 문구로 처리합니다.
+- **공유 URL `?shelf=`**: 선반을 `[[카테고리 인덱스, 모델 ID, 사용량, 구매일], …]` 로 압축해 base64url 토큰으로 만들고
+  `/?shelf=<token>#shelf` 링크로 다른 브라우저에서 병합 복원합니다(개인정보 없음, 복원 후 URL에서 `shelf` 파라미터 제거, 영수증의 `cat/model/usage` 파라미터는 유지).
+  서버에는 아무것도 저장하지 않습니다.
+- 선반의 누적 소모품비는 “구매일에 첫 소모품을 쓰기 시작해 1회 분량을 다 쓰면 다음 소모품을 산다”는 교체 주기 기준입니다.
+  영수증 3년 총액은 `⌈연 사용량 × 3 ÷ 분량⌉`(누적 올림)이라, 나누어떨어지지 않을 때 1회분(소모품 단가) 차이가 날 수 있으며 그 기준을 화면에 함께 적었습니다.
+
+### 11-2. `.ics` 캘린더 반복 교체 알림 (`lib/ics.ts`)
+
+- 클라이언트에서만 생성(서버 저장 없음). 계산: `하루 사용량 = 사용량 × (365|12|1) ÷ 365`, `교체 주기(일) = consumableYield ÷ 하루 사용량`,
+  `첫 교체일 = 구매일 + ⌈교체 주기⌉일`, `RRULE INTERVAL = round(교체 주기)`, `COUNT = 3년(1,095일) 안 교체 횟수`(0이면 1로 두어 첫 교체 리마인더 유지).
+- **RFC 5545** 준수: CRLF 줄바꿈, 75옥텟 줄 접기(UTF-8 문자 경계 보존), `BEGIN/END:VCALENDAR`, `VERSION:2.0`, `PRODID`, `CALSCALE:GREGORIAN`, `METHOD:PUBLISH`,
+  `X-WR-CALNAME`, `BEGIN/END:VEVENT`, `UID`(모델·구매일 기반 고정), `DTSTAMP`(UTC), `DTSTART;VALUE=DATE`, `SUMMARY`, `DESCRIPTION`(TEXT 이스케이프 `\\ \; \, \n`),
+  `URL`, `RRULE:FREQ=DAILY;INTERVAL=N;COUNT=K`, `BEGIN/END:VALARM`(`ACTION:DISPLAY`, `TRIGGER:-P1D`).
+- 다운로드 파일명은 `genrank3yr-reminder-<modelId>.ics` — Apple 캘린더·Google 캘린더에 그대로 가져올 수 있습니다.
+
+### 11-3. 손익분기 역전일(BEP) (`lib/bep.ts`, `components/BepPanel.tsx`)
+
+- **같은 카테고리·현재 필터 안**(프린터는 `문서용 잉크탱크·레이저만 보기` 토글 상태와 일관)에서 **싼 본체 A vs 비싼 본체 B**(B의 하루 소모품비가 더 싼 쌍)를 모두 비교합니다.
+- `하루 소모품비 = 연 사용량 ÷ 소모품 1회 분량(yield) × 소모품 단가 ÷ 365`
+- `누적 총액(d) = 본체 가격 + 하루 소모품비 × d` (사용량 비례 연속 누적)
+- `역전일 = (비싼 본체 − 싼 본체) ÷ (싼 본체의 하루 소모품비 − 비싼 본체의 하루 소모품비)`
+- 3년(1,095일) 안에 역전되는 쌍 중 **본체 가격 차가 가장 큰 쌍**을 골라 `구매 후 약 N일째 (YYYY.MM.DD)` + **인라인 SVG 교차선 차트**(두 누적 직선, D+N 세로 점선·교차점, 3년 눈금)로 보여 줍니다.
+- 3년 안에 역전되는 쌍이 없으면 `3년 내 역전 없음`(연속 기준 예상 일수는 참고로 표시), 비싼 본체의 하루 소모품비가 모두 더 높은 카테고리는 `3년 내 역전 쌍 없음`으로 정직하게 표시합니다.
+- 화면의 `계산식 보기`에 위 수식과 “영수증 3년 총액은 구매 횟수 올림이라 1회분 차이날 수 있음”을 명시합니다.
+
+기본 사용량 기준 결과(2026-12-25):
+
+| 카테고리 | 싼 본체 → 비싼 본체 | 역전일 | 날짜 |
+|---|---|---|---:|
+| 프린터(전체 4종, 포토 포함) | 캐논 SELPHY CP1500 → 브라더 HL-B2180DW | 약 81일째 | 2027-03-16 |
+| 프린터(문서용 토글 ON, 3종) | 엡손 에코탱크 L3256 → 브라더 DCP-T536DW | 약 840일째 | 2029-04-13 |
+| 커피머신 | 네스프레소 에센자 미니 C30 → 필립스 전자동 1000 EP0820 | 약 345일째 | 2027-12-05 |
+| 청소기 | LG 코드제로 A5 + 컴팩트타워 A520WC → 다이슨 V15 오리진 플러피 | 약 882일째 | 2029-05-25 |
+| 정수기 · 공기청정기 · 구강케어 | — | 3년 내 역전 쌍 없음 | — |
+
+### 11-4. AI 착각 지수 (AI-Cost Gap Index) (`lib/gapIndex.ts`, `components/GapIndexBoard.tsx`)
+
+- 매주 GenRank API v2 `rankings`의 **종합 순위/점수**와 `consumables.json` 실측 **3년 총액 순위**(1 = 가장 저렴)를 같은 모델끼리(`findRankingForModel`) 결합합니다.
+- **수식(화면·접기 패널에 그대로 공개)**
+  - `괴리(gap) = 3년 유지비 순위 − GenRank 종합 순위` (양수 = AI 순위가 유지비 순위보다 높음)
+  - `AI 괴리 지수 = min(100, |괴리| ÷ (비교 모델 수 − 1) × 100)` (0 = 순위 일치, 100 = 최대 괴리)
+  - `카테고리 지수 = 매칭된 모델 지수의 평균(반올림)`
+- 홈 첫 화면 상단(히어로 → 내 선반 → **AI 착각 지수 보드** → 계산기)에
+  - **측정 주(2026-52주) · API 캐시 갱신 시각(fetchedAt) · 다음 갱신 예정 시각 · API v2 N/6 · 스냅샷 M/6 · 매칭 모델 수** 표시
+  - **경보 Top**: AI 종합 상위 3위인데 3년 유지비 순위가 2계단 이상 낮은(무거운) 모델 — 기본 데이터에서
+    `캐논 SELPHY CP1500(AI 1위·63.9점 → 3년 유지비 4위·1,446,660원, 괴리 +3·지수 100)`,
+    `Breville Barista Express(AI 1위·109.4점 → 4위·2,351,640원, 괴리 +3·지수 100)`,
+    `필립스 소닉케어 HX4047/43(AI 1위·88.3점 → 3위·313,590원, 괴리 +2·지수 100)`
+  - **AI 종합 1위가 3년 총액 최고액인 카테고리 3곳**(프린터·커피머신·구강케어)
+  - **카테고리별 BEP 역전 요약** 6장(프린터·커피머신·청소기 역전일 / 정수기·공기청정기·구강케어 정직한 ‘역전 쌍 없음’)
+- 카테고리 페이지 `#genrank` 아래 **AI 괴리 지수 표**(모델별 유지비 순위·3년 총액·GenRank 순위/점수·괴리·지수)와 계산기 모델 목록의
+  `유지비 N위 · 괴리 ±N` 배지에도 반영됩니다. GenRank 상위 30위 밖으로 매칭되지 않은 모델은 지수에서 제외하고 수를 밝힙니다.
+- 표현은 중립적·데이터 기반(“AI 추천 순위 대비 유지비 순위 괴리”, “3년 총액 기준”)만 사용합니다.
+
+### 11-5. 구매로 이어지는 행동 완결 (`lib/purchase-links.ts`, `data/purchase-links.json`)
+
+- `consumables.json`에 이미 있는 URL을 **2026-12-25 HTTP 200으로 재검증**한 것만 구매 링크로 사용합니다(새 URL 생성 0건).
+  21개 계산 가능 모델 중 19개는 `[공식몰 정품 소모품 보러가기 ↗]`(consumableSourceUrl), 200이 아니던 삼성 2개 모델은 검증된 제품 페이지 URL로
+  `[공식몰 제품 페이지 보기 ↗]`를 표시합니다. 로보락(계산 제외)에는 링크가 없습니다.
+
+### 11-6. 390px 모바일 전용 UX · 빈 결과/오류 · 캐시 정책
+
+- **모바일(≤1020px) 하단 고정 액션 바**: `[선반 저장]` · `[교체 알림 .ics]` · `[공유]` 3버튼 + 3년 총액/배수(선반에 담긴 모델이면 누적액·D-day) 표시.
+  `bottom: 0`, `padding-bottom: calc(9px + env(safe-area-inset-bottom))`, `workspace` 하단 패딩 128px·푸터 패딩으로 콘텐츠를 가리지 않습니다.
+  헤더는 ≤480px에서 `내 선반` 배지 + `GenRank.com`만 남겨 브랜드와 겹치지 않습니다.
+- **빈 상태·오류 처리 컴포넌트**: ① 내 선반 비어 있음(프리셋·안내) ② 모델 검색 0건(`‘xxx’와 일치하는 모델이 없습니다` + 검색 지우기,
+  `모델 이름·브랜드 검색` 입력 추가) ③ 문서용 필터로 0건일 때 안내 ④ GenRank 데이터 로드 실패(`GenRank 순위 데이터를 불러오지 못했습니다`
+  + `다시 시도` 버튼, 계산·영수증은 그대로 사용 가능) ⑤ 가격 데이터가 없는 카테고리 안내.
+- **캐시 정책**: API는 `unstable_cache` revalidate 3600초(1시간) 후 다음 요청에서 자동 갱신, 카테고리·브랜드 페이지는 ISR 3600초.
+  계산기 대조 카드 아래 `GenRank API v2 응답 · 측정 주 2026-52주 · v7.2 · API 캐시 갱신 … KST · 다음 갱신 예정 … KST · 1시간(3600초) 캐시 후 자동 갱신`을 항상 표시하고,
+  스냅샷 폴백 시 `GenRank 공개 페이지 스냅샷 · 스냅샷 확인 2026-12-24`로 바뀝니다.
+- 홈 히어로에 포지셔닝 한 줄 추가: `사기 전엔 손익분기 역전 시계, 사고 나서는 가전 유지비 주치의 — 내 선반에 담고 .ics 교체 알림을 받으며, 주간 AI 괴리 지수로 …`.
+
+### 11-7. 환경변수 · 로컬 실행 (변경 없음)
+
+```bash
+cd /workspace/genrank-3yr-receipt
+export PATH=/workspace/.local/node-v26/bin:$PATH
+cp .env.example .env.local        # GENRANK_API_KEY(서버 전용), 선택: GENRANK_API_BASE_URL, NEXT_PUBLIC_SITE_URL
+npm run build && npm run start    # http://localhost:3000
+```
+
+- `GENRANK_API_KEY`는 `server-only` 모듈에서만 읽고 브라우저 번들·HTML·git에 0건(`grk_` 검색 0건). `GENRANK_API_BASE_URL`은 로컬 mock 검증용입니다.
+- 키가 없거나 한도·5xx·네트워크 실패 시 동일 주차 공개 페이지 스냅샷으로 폴백하고 화면에 이유를 표시합니다(기존 동작 유지).
+
+### 11-8. v4 검증 기록 (2026-12-25, 로컬 `next start` + mock API v2)
+
+- `npx tsc --noEmit` 통과, `npm run build` 통과(홈·카테고리 6·브랜드·API 라우트 정상 컴파일).
+- **단위 검증 44건 통과**(`tmp` 스크립트, tsx):
+  - BEP: 프린터 전체 `캐논→브라더 HL-B2180DW · 81일(2027-03-16)`, 문서용 토글 `엡손 L3256→브라더 DCP-T536DW · 840일(2029-04-13)`,
+    500장/월 문서용 `344일`, 커피머신 `네스프레소→필립스 345일(2027-12-05)`, 정수기·구강케어 `no-candidate`,
+    강제 Epson↔Laser 쌍 `no-cross-in-3y(1721일)` 경로 확인.
+  - AI 괴리: 캐논 `유지비 4위·AI 1위·괴리 +3·지수 100·AI 1위 최고액`, 커피 지수 83, 구강케어 매칭 1/3(미매칭 2),
+    정수기 브리타 `유지비 1위·AI(브리타 브랜드) 5위·괴리 −4`.
+  - 선반: 토큰 왕복, Nespresso 0일차 `0원·D-5·잔여 1,095일·3년 내 219회`, 12일차 `2회·14,400원·D-3`, Epson(2026-06-01 구매) `경과 207일·주기 1369일·다음 2030-03-01`.
+  - `.ics`: 첫 교체 `2027-01-27`, `RRULE:FREQ=DAILY;INTERVAL=33;COUNT=33`, CRLF 전용, 물리 줄 ≤75옥텟, 필수 필드 전체 존재.
+- **실제 다운로드 `.ics` 4개 파싱 검증**(Playwright 다운로드 → Python 파서): 캐논 RP-108 `INTERVAL=33;COUNT=33`, 엡손 L3256 `INTERVAL=1369;COUNT=1`,
+  브라더 DCP-T536DW(구매일 2026-06-01) `DTSTART 20300731;INTERVAL=1521;COUNT=1` — 모두 CRLF·UID/DTSTAMP/DTSTART/RRULE/VALARM·≤75옥텟 문제 0.
+- **Playwright 75개 체크 전부 통과**(1440×950 · 768×1024 · 390×844, mock API v2):
+  - **가로 오버플로 0px**(10개 화면: 데스크톱 홈·카테고리 2·브랜드 / 태블릿 홈·카테고리 / 모바일 홈(전·후)·카테고리·브랜드),
+    **콘솔 에러 0·페이지 에러 0**(의도한 API 차단 1건·404 프로브 1건만 예외 기록).
+  - 홈: 경보 3장·카테고리 6장·`API v2 6/6`·측정 주 2026-52주·캐시 갱신/다음 갱신 시각·BEP 81일·문서용 토글 840일(모델 3종)·
+    검색 빈 상태·‘엡손’ 1건·선반 프리셋 1클릭·localStorage 새로고침 유지·영수증 저장 버튼·구매일 변경 영속·선반 항목 수정(100장→200장)·
+    공유 토큰 새 컨텍스트 복원(2개)·`shelf` 파라미터 정리·영수증 쿼리 유지·삭제·커피 탭 345일·구강케어 `역전 쌍 없음`·
+    API 실패 빈 상태 + `다시 시도` 복구·공식몰 링크(200 검증 데이터 URL)·`grk_` 노출 0.
+  - 모바일: 하단 바 고정(뷰포트 하단 밀착)·3버튼(선반 저장/교체 알림 .ics/공유)·프리셋 담기·바에서 저장·`.ics` 다운로드·새로고침 유지·
+    헤더 브랜드/내비 겹침 없음.
+- 검증 URL 재조회: `consumables.json`의 고유 URL 40개 중 37개 200, 삼성 서비스몰 2개(502)·로보락 1개(403) → 구매 링크는 200인 URL만 사용.
+- 스크린샷(`downloads/genrank-3yr-v4/`): `desktop-home-top.png`, `desktop-home-full.png`, `desktop-gap-board.png`, `desktop-bep.png`,
+  `desktop-bep-doc-only.png`, `desktop-bep-coffee.png`, `desktop-shelf-empty.png`, `desktop-shelf-filled.png`, `desktop-receipt.png`,
+  `desktop-category-water.png`, `desktop-brand-canon-full.png`, `mobile-home-top.png`, `mobile-home-full.png`, `mobile-home-header.png`,
+  `mobile-gap-board.png`, `mobile-gap-full.png`, `mobile-bep.png`, `mobile-bep-full.png`, `mobile-shelf.png`, `mobile-shelf-full.png`,
+  `mobile-receipt.png`, `mobile-category-printers.png`, `mobile-brand-canon.png`, `tablet-home-top.png` 등.

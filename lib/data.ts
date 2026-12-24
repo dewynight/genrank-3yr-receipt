@@ -88,6 +88,12 @@ export interface CategoryView {
   flipTotalRatio: number | null;
   flipTotalDiff: number | null;
   flipCheaperSide: 'overall' | 'value' | null;
+  /** Where the rankings came from (API v2 or the public-page snapshot). */
+  rankingsSource: 'api' | 'snapshot';
+  /** ISO time the API rankings response was actually fetched (null for snapshot fallback). */
+  fetchedAt: string | null;
+  /** fetchedAt + 1 hour — the next scheduled refresh (revalidate = 3600). */
+  nextRefreshAt: string | null;
 }
 
 export interface FlipQuoteView {
@@ -252,7 +258,16 @@ function snapshotView(key: string, reason: string): CategoryView | null {
     degraded: true,
     partialDegraded: false,
     notice: reason,
+    rankingsSource: 'snapshot',
+    fetchedAt: null,
+    nextRefreshAt: null,
   });
+}
+
+export function weekLabelFor(weekStart: string | null | undefined): string {
+  if (!weekStart) return `${SNAPSHOT.edition.week}주`;
+  if (weekStart === SNAPSHOT.edition.weekStart) return `${SNAPSHOT.edition.week}주`;
+  return `${weekStart} 주차`;
 }
 
 function topFromHistory(history: QuestionHistoryResponse): QuestionTopView[] {
@@ -384,10 +399,15 @@ async function loadCategoryView(key: string): Promise<CategoryView | null> {
   }
 
   let rankingsRes: CategoryRankingsResponse | null = null;
+  let rankingsFetchedAt: string | null = null;
+  let rankingsNextRefreshAt: string | null = null;
   let error: unknown = null;
 
   try {
-    rankingsRes = await getCategoryRankings(key, { language: 'ko', limit: 30 });
+    const result = await getCategoryRankings(key, { language: 'ko', limit: 30 });
+    rankingsRes = result.data;
+    rankingsFetchedAt = result.fetchedAt;
+    rankingsNextRefreshAt = result.nextRefreshAt;
   } catch (e) {
     error = e;
   }
@@ -399,7 +419,7 @@ async function loadCategoryView(key: string): Promise<CategoryView | null> {
   let apiQuestions: { slug: string; text: string }[] | null = null;
   try {
     const qRes = await getCategoryQuestions(key, { language: 'ko', limit: 30 });
-    apiQuestions = qRes.questions
+    apiQuestions = qRes.data.questions
       .filter((q) => q.status !== 'retired')
       .map((q) => ({ slug: q.slug, text: q.text }));
   } catch {
@@ -409,7 +429,7 @@ async function loadCategoryView(key: string): Promise<CategoryView | null> {
   let liveValueTop: QuestionTopView[] | null = null;
   try {
     const history = await getQuestionHistory(config.valueQuestionSlug, { language: 'ko', weeks: 1 });
-    const top = topFromHistory(history);
+    const top = topFromHistory(history.data);
     if (top.length > 0) liveValueTop = top;
   } catch {
     liveValueTop = null;
@@ -442,10 +462,7 @@ async function loadCategoryView(key: string): Promise<CategoryView | null> {
     totalBrands: rankingsRes.total || snap.totalBrands,
     questionCount: apiQuestions ? apiQuestions.length : snap.questionCount,
     weekStart: rankingsRes.week_start || SNAPSHOT.edition.weekStart,
-    weekLabel:
-      rankingsRes.week_start === SNAPSHOT.edition.weekStart
-        ? `${SNAPSHOT.edition.week}주`
-        : `${rankingsRes.week_start} 주차`,
+    weekLabel: weekLabelFor(rankingsRes.week_start),
     methodologyVersion: rankingsRes.methodology_version || SNAPSHOT.edition.methodologyVersion,
     capturedAt: SNAPSHOT.capturedAt,
     rankings,
@@ -461,11 +478,99 @@ async function loadCategoryView(key: string): Promise<CategoryView | null> {
     notice: partialDegraded
       ? 'GenRank API 일부 응답이 없어 해당 부분은 같은 주차 공개 페이지 스냅샷으로 표시합니다.'
       : null,
+    rankingsSource: 'api',
+    fetchedAt: rankingsFetchedAt,
+    nextRefreshAt: rankingsNextRefreshAt,
   });
 }
 
 /** One category view per request (React cache), backed by the hour-cached GenRank API fetch. */
 export const getCategoryView = cache(loadCategoryView);
+
+/* ------------------------------ light rankings summary ------------------------------ */
+
+export interface RankingsSummary {
+  key: string;
+  rankings: RankingView[];
+  totalBrands: number;
+  weekStart: string;
+  weekLabel: string;
+  methodologyVersion: string;
+  source: 'api' | 'snapshot';
+  fetchedAt: string | null;
+  nextRefreshAt: string | null;
+  notice: string | null;
+}
+
+function snapshotRankingsSummary(key: string, snap: SnapshotCategory, reason: string | null): RankingsSummary {
+  return {
+    key,
+    rankings: snap.rankings
+      .slice()
+      .sort((a, b) => a.rank - b.rank)
+      .map((r) => ({ ...r, id: null, previousRank: null })),
+    totalBrands: snap.totalBrands,
+    weekStart: SNAPSHOT.edition.weekStart,
+    weekLabel: `${SNAPSHOT.edition.week}주`,
+    methodologyVersion: SNAPSHOT.edition.methodologyVersion,
+    source: 'snapshot',
+    fetchedAt: null,
+    nextRefreshAt: null,
+    notice: reason,
+  };
+}
+
+/**
+ * Rankings only (rankings endpoint = same cached entry as getCategoryView, so no extra upstream
+ * call when the category view is already loaded). Used by the home AI-Cost Gap board.
+ */
+async function loadRankingsSummary(key: string): Promise<RankingsSummary | null> {
+  const config = getCategoryConfig(key);
+  const snap = getSnapshotCategory(key);
+  if (!config || !snap) return null;
+
+  const cooldown = getCooldown();
+  if (cooldown) {
+    const err = new GenRankError(
+      cooldown.code,
+      cooldown.message,
+      cooldown.code === 'RATE_LIMITED' || cooldown.code === 'QUOTA_EXCEEDED' ? 429 : 503,
+      { retryAt: cooldown.retryAt },
+    );
+    return snapshotRankingsSummary(key, snap, noticeForError(err));
+  }
+
+  try {
+    const result = await getCategoryRankings(key, { language: 'ko', limit: 30 });
+    const data = result.data;
+    return {
+      key,
+      rankings: data.rankings
+        .slice()
+        .sort((a, b) => a.rank - b.rank)
+        .map((r) => ({
+          rank: r.rank,
+          id: r.id,
+          slug: r.slug,
+          name: r.name,
+          score: r.score,
+          previousRank: r.previous_rank,
+        })),
+      totalBrands: data.total || snap.totalBrands,
+      weekStart: data.week_start || SNAPSHOT.edition.weekStart,
+      weekLabel: weekLabelFor(data.week_start),
+      methodologyVersion: data.methodology_version || SNAPSHOT.edition.methodologyVersion,
+      source: 'api',
+      fetchedAt: result.fetchedAt,
+      nextRefreshAt: result.nextRefreshAt,
+      notice: null,
+    };
+  } catch (e) {
+    return snapshotRankingsSummary(key, snap, noticeForError(e));
+  }
+}
+
+export const getRankingsSummary = cache(loadRankingsSummary);
 
 export function listCategoryKeys(): string[] {
   return SNAPSHOT.categories.map((c) => c.key);
@@ -505,7 +610,8 @@ async function loadBrandView(rawSlug: string): Promise<BrandView | null> {
 
   let overview: EntityOverviewResponse | null = null;
   try {
-    overview = await getEntityOverview(slug, { language: 'ko' });
+    const result = await getEntityOverview(slug, { language: 'ko' });
+    overview = result.data;
   } catch {
     overview = null;
   }

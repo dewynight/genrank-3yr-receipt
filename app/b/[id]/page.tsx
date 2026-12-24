@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { BrandShelfActions } from '@/components/BrandShelfActions';
 import { JsonLd } from '@/components/JsonLd';
 import { LinkifiedText } from '@/components/LinkifiedText';
 import { ReceiptPaper } from '@/components/ReceiptPaper';
@@ -449,6 +450,16 @@ export default async function BrandPage({ params }: PageProps) {
                   }}
                 />
               </div>
+              <BrandShelfActions
+                categoryKey={brand.categoryKey}
+                modelId={curated.modelId}
+                modelName={curated.quote.model.name}
+                usage={usage}
+                period={period}
+                categoryLabel={consumablesCategory.label}
+                usageLabel={consumablesCategory.usageLabel}
+                unit={unit}
+              />
               <p className="receipt-caption">
                 기본 가정 {periodLabel(period)} {formatInt(usage)}
                 {unit} 기준입니다. 위 &#8216;내 사용량으로 계산하기&#8217;를 누르면 사용량에 맞춰 다시 계산합니다.

@@ -1,0 +1,195 @@
+{
+  "checkedAt": "2026-12-25",
+  "note": "consumables.json에 수록된 출처 URL을 2026-12-25 다시 조회(HTTP 200)한 것만 구매 링크로 사용합니다. 200이 아닌 URL은 대체(소모품 URL→제품 URL)하거나 링크를 표시하지 않습니다.",
+  "links": [
+    {
+      "modelId": "canon-selphy-cp1500",
+      "categoryKey": "products-electronics-printers",
+      "url": "https://www.costco.co.kr/ElectronicsComputers/Cameras/Camera-Accessories/Canon-Photo-Printer-Paper-RP-108/p/688003",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "epson-ecotank-l3256",
+      "categoryKey": "products-electronics-printers",
+      "url": "https://www.epsonlounge.co.kr/m/product.html?GfDT=a2V9&branduid=12216721&mcode=002&scode=&search=&special=2&xcode=001",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "brother-dcp-t536dw",
+      "categoryKey": "products-electronics-printers",
+      "url": "https://brother-partner.com/product/detail.html?cate_no=167&display_group=1&product_no=330",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "brother-hl-b2180dw",
+      "categoryKey": "products-electronics-printers",
+      "url": "https://brother-partner.com/product/tn-b026/285/",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "breville-barista-express",
+      "categoryKey": "products-home-coffee-machines",
+      "url": "https://www.costco.co.kr/Foods/CoffeeTeaDrink/Whole-BeansGround-Coffee/Kirkland-Signature-Espresso-Whole-Bean-113kg/p/1861628",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "philips-1000-ep0820",
+      "categoryKey": "products-home-coffee-machines",
+      "url": "https://www.costco.co.kr/Foods/CoffeeTeaDrink/Whole-BeansGround-Coffee/Kirkland-Signature-Espresso-Whole-Bean-113kg/p/1861628",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "nespresso-essenza-mini",
+      "categoryKey": "products-home-coffee-machines",
+      "url": "https://www.nespresso.com/kr/en/order/capsules/original/ispirazione-roma",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "dolce-gusto-genio-s",
+      "categoryKey": "products-home-coffee-machines",
+      "url": "https://www.costco.co.kr/Foods/CoffeeTeaDrink/Capsule-Coffee/NesCafe-Dolce-Gusto-Coffee-Capsule-60P/p/694547",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "lg-puricare-wu823as",
+      "categoryKey": "products-home-water-purifiers",
+      "url": "https://www.lge.co.kr/product/care-accessories/water-purifier/agm30040101",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "lg-puricare-wd520awb",
+      "categoryKey": "products-home-water-purifiers",
+      "url": "https://www.lge.co.kr/product/care-accessories/water-purifier/agm30040101",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "brita-marella-cool-24l",
+      "categoryKey": "products-home-water-purifiers",
+      "url": "https://www.costco.co.kr/HomeKitchen/Kitchen-Accessories/Water-Filtration/Brita-Maxtra-Pro-Filter-6PK/p/675201",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "samsung-bespoke-ai-rwp70f15anb",
+      "categoryKey": "products-home-water-purifiers",
+      "url": "https://www.samsungsmall.com/goods/goods_view.php?goodsNo=1000003748",
+      "kind": "product",
+      "linkLabel": "공식몰 제품 페이지 보기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "lg-puricare-360-hit-as156hwwc",
+      "categoryKey": "products-home-air",
+      "url": "https://www.lge.co.kr/care-accessories/360-air-purifier/adq30041401",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "winix-tower-prime-plus-attm115-mwk",
+      "categoryKey": "products-home-air",
+      "url": "https://winix.com/product/1668",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "samsung-bluesky-3100-ap70f03102rvd",
+      "categoryKey": "products-home-air",
+      "url": "https://www.costco.co.kr/Appliances/Air-Treatment/Air-Purifiers/Samsung-Air-Purifier-Blue-Sky-3100-AP70F03102RVD/p/688176",
+      "kind": "product",
+      "linkLabel": "공식몰 제품 페이지 보기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "lg-cordzero-a5-as520wa",
+      "categoryKey": "products-home-vacuums",
+      "url": "https://www.lge.co.kr/product/care-accessories/a9-vacuum-cleaner/cov37742301",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "lg-cordzero-a5-compact-tower-a520wc",
+      "categoryKey": "products-home-vacuums",
+      "url": "https://www.lge.co.kr/product/care-accessories/a9-vacuum-cleaner/cov31492901",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "dyson-v15-origin-fluffy",
+      "categoryKey": "products-home-vacuums",
+      "url": "https://www.dyson.co.kr/support/replacement-parts/vacuum-cleaners/v15-detect",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "philips-sonicare-hx4047-43",
+      "categoryKey": "products-beauty-oral",
+      "url": "https://www.costco.co.kr/Appliances/Home-Appliances/Oral-Care/Philips-Premium-Plaque-Defense-Brush-Head-4P/p/694087",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "oral-b-pro-1-dual-pack",
+      "categoryKey": "products-beauty-oral",
+      "url": "https://www.costco.co.kr/Appliances/Home-Appliances/Oral-Care/ORAL-B-Brush-Head-10ea/p/661075",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    },
+    {
+      "modelId": "aquapick-aq-120",
+      "categoryKey": "products-beauty-oral",
+      "url": "https://www.aquapick.com/product/%EC%95%84%EC%BF%A0%EC%95%84%ED%94%BD-aq-120-%EC%B9%AB%EC%86%94%EB%AA%A8-4%EA%B0%9C-11/160/",
+      "kind": "consumable",
+      "linkLabel": "공식몰 정품 소모품 보러가기",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-25"
+    }
+  ]
+}

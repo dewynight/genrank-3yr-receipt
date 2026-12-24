@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import { ShelfBadge } from '@/components/ShelfBadge';
+
 export function SiteHeader() {
   return (
     <header className="site-header">
@@ -20,6 +22,7 @@ export function SiteHeader() {
         <nav className="site-nav" aria-label="주요 메뉴">
           <Link href="/#categories">카테고리</Link>
           <Link href="/#method">계산 방법</Link>
+          <ShelfBadge />
           <a href="https://www.genrank.com/ko-kr/c/products-electronics-printers" target="_blank" rel="noopener noreferrer">
             GenRank.com <span aria-hidden="true">↗</span>
           </a>

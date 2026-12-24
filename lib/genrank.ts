@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { unstable_cache } from 'next/cache';
+
 import type {
   CategoryQuestionsResponse,
   CategoryRankingsResponse,
@@ -13,7 +15,9 @@ import type {
  *
  * - The key is read from process.env.GENRANK_API_KEY on the server only. Nothing here may be
  *   imported from a Client Component; the token never reaches the browser bundle.
- * - Responses are cached in Next's Data Cache for one hour (`next: { revalidate: 3600 }`).
+ * - Every endpoint is cached for one hour with Next's data cache (`unstable_cache`,
+ *   `revalidate: 3600`). The cache entry also stores `fetchedAt` (when the response was actually
+ *   fetched) and `nextRefreshAt` (fetchedAt + 1 hour) so the UI can show both times honestly.
  * - When the API answers 429 (per-minute / daily quota) the module remembers the failure for a
  *   short cool-down so the pages fall back to the 2026-52 public-page snapshot instead of
  *   retrying on every request.
@@ -56,6 +60,15 @@ export class GenRankError extends Error {
     this.retryAfterSeconds = extra?.retryAfterSeconds;
     this.retryAt = extra?.retryAt;
   }
+}
+
+export interface GenRankResult<T> {
+  data: T;
+  /** ISO time the response was fetched from GenRank.com (persisted for the cache lifetime). */
+  fetchedAt: string;
+  /** fetchedAt + revalidate — when the next upstream refresh is due. */
+  nextRefreshAt: string;
+  revalidateSeconds: number;
 }
 
 export interface CooldownState {
@@ -103,7 +116,6 @@ export function getConfiguredKey(): string | null {
 }
 
 type QueryParams = Record<string, string | number | undefined | null>;
-type NextFetchInit = RequestInit & { next?: { revalidate?: number } };
 
 interface UpstreamErrorBody {
   error?: string;
@@ -161,11 +173,28 @@ function messageFor(code: GenRankErrorCode, upstream?: string): string {
   }
 }
 
-export async function genrankGet<T>(
-  path: string,
-  params: QueryParams,
-  options?: { revalidate?: number },
-): Promise<T> {
+function encodePathPart(value: string): string {
+  return encodeURIComponent(value);
+}
+
+function buildUpstreamUrl(path: string, params: QueryParams): URL {
+  const url = new URL(`${GENRANK_BASE_URL}${path}`);
+  for (const [name, value] of Object.entries(params)) {
+    if (value === undefined || value === null || value === '') continue;
+    url.searchParams.set(name, String(value));
+  }
+  return url;
+}
+
+function sortedParamEntries(params: QueryParams): [string, string][] {
+  return Object.entries(params)
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([name, value]) => [name, String(value)] as [string, string])
+    .sort(([a], [b]) => a.localeCompare(b));
+}
+
+/** One real network request to GenRank.com. Called only on a cache miss. */
+async function fetchUpstream<T>(path: string, params: QueryParams): Promise<T> {
   const apiKey = getConfiguredKey();
   if (!apiKey) {
     throw new GenRankError(
@@ -175,27 +204,18 @@ export async function genrankGet<T>(
     );
   }
 
-  const cooldown = getCooldown();
-  if (cooldown) {
-    throw new GenRankError(cooldown.code, cooldown.message, 429, { retryAt: cooldown.retryAt });
-  }
-
-  const url = new URL(`${GENRANK_BASE_URL}${path}`);
-  for (const [name, value] of Object.entries(params)) {
-    if (value === undefined || value === null || value === '') continue;
-    url.searchParams.set(name, String(value));
-  }
+  const url = buildUpstreamUrl(path, params);
   if (!url.searchParams.get('language')) {
     throw new GenRankError('VALIDATION_ERROR', 'language 파라미터가 필요합니다.', 400);
   }
 
-  const init: NextFetchInit = {
+  const init: RequestInit = {
     method: 'GET',
     headers: {
       Authorization: `Bearer ${apiKey}`,
       Accept: 'application/json',
     },
-    next: { revalidate: options?.revalidate ?? REVALIDATE_SECONDS },
+    cache: 'no-store',
     redirect: 'follow',
     signal: AbortSignal.timeout(5000),
   };
@@ -204,13 +224,11 @@ export async function genrankGet<T>(
   try {
     response = await fetch(url, init);
   } catch {
-    const error = new GenRankError(
+    throw new GenRankError(
       'NETWORK_ERROR',
       'GenRank.com 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.',
       503,
     );
-    startCooldown(error);
-    throw error;
   }
 
   if (!response.ok) {
@@ -224,14 +242,10 @@ export async function genrankGet<T>(
     const retryHeader = response.headers.get('retry-after');
     const retryAfterSeconds =
       body?.retry_after_seconds ?? (retryHeader !== null ? Number(retryHeader) : undefined);
-    const error = new GenRankError(code, messageFor(code, body?.error), response.status, {
+    throw new GenRankError(code, messageFor(code, body?.error), response.status, {
       retryAfterSeconds: Number.isFinite(retryAfterSeconds) ? retryAfterSeconds : undefined,
       retryAt: body?.retry_at,
     });
-    if (code === 'RATE_LIMITED' || code === 'QUOTA_EXCEEDED' || code === 'UNAVAILABLE' || code === 'UPSTREAM_ERROR') {
-      startCooldown(error);
-    }
-    throw error;
   }
 
   try {
@@ -241,14 +255,70 @@ export async function genrankGet<T>(
   }
 }
 
-function encodePathPart(value: string): string {
-  return encodeURIComponent(value);
+export async function genrankGet<T>(
+  path: string,
+  params: QueryParams,
+  options?: { revalidate?: number },
+): Promise<GenRankResult<T>> {
+  if (!getConfiguredKey()) {
+    throw new GenRankError(
+      'API_KEY_MISSING',
+      'GENRANK_API_KEY가 설정되지 않았습니다. 서버 환경변수에 GenRank.com API 키를 넣어 주세요.',
+      503,
+    );
+  }
+
+  const cooldown = getCooldown();
+  if (cooldown) {
+    throw new GenRankError(cooldown.code, cooldown.message, 429, { retryAt: cooldown.retryAt });
+  }
+
+  const revalidate = options?.revalidate ?? REVALIDATE_SECONDS;
+  const entries = sortedParamEntries(params);
+  const language = entries.find(([name]) => name === 'language')?.[1];
+  if (!language) {
+    throw new GenRankError('VALIDATION_ERROR', 'language 파라미터가 필요합니다.', 400);
+  }
+
+  // Cache the payload together with the time it was fetched. Next's data cache keeps the entry
+  // for `revalidate` seconds, after which the next request re-fetches (1시간 캐시 후 자동 갱신).
+  const cached = unstable_cache(
+    async (): Promise<GenRankResult<T>> => {
+      const data = await fetchUpstream<T>(path, params);
+      const fetchedAtMs = Date.now();
+      return {
+        data,
+        fetchedAt: new Date(fetchedAtMs).toISOString(),
+        nextRefreshAt: new Date(fetchedAtMs + revalidate * 1000).toISOString(),
+        revalidateSeconds: revalidate,
+      };
+    },
+    ['genrank-v2', GENRANK_BASE_URL, path, JSON.stringify(entries)],
+    { revalidate },
+  );
+
+  try {
+    return await cached();
+  } catch (error) {
+    if (error instanceof GenRankError) {
+      if (
+        error.code === 'RATE_LIMITED' ||
+        error.code === 'QUOTA_EXCEEDED' ||
+        error.code === 'UNAVAILABLE' ||
+        error.code === 'UPSTREAM_ERROR' ||
+        error.code === 'NETWORK_ERROR'
+      ) {
+        startCooldown(error);
+      }
+    }
+    throw error;
+  }
 }
 
 export async function getCategoryRankings(
   key: string,
   { language = 'ko', limit = 20 }: { language?: Language; limit?: number } = {},
-): Promise<CategoryRankingsResponse> {
+): Promise<GenRankResult<CategoryRankingsResponse>> {
   return genrankGet<CategoryRankingsResponse>(`/categories/${encodePathPart(key)}/rankings`, {
     language,
     limit,
@@ -258,7 +328,7 @@ export async function getCategoryRankings(
 export async function getCategoryQuestions(
   key: string,
   { language = 'ko', limit = 30 }: { language?: Language; limit?: number } = {},
-): Promise<CategoryQuestionsResponse> {
+): Promise<GenRankResult<CategoryQuestionsResponse>> {
   return genrankGet<CategoryQuestionsResponse>(`/categories/${encodePathPart(key)}/questions`, {
     language,
     limit,
@@ -268,7 +338,7 @@ export async function getCategoryQuestions(
 export async function getQuestionHistory(
   slug: string,
   { language = 'ko', weeks = 1 }: { language?: Language; weeks?: number } = {},
-): Promise<QuestionHistoryResponse> {
+): Promise<GenRankResult<QuestionHistoryResponse>> {
   return genrankGet<QuestionHistoryResponse>(`/questions/${encodePathPart(slug)}/history`, {
     language,
     weeks,
@@ -278,7 +348,7 @@ export async function getQuestionHistory(
 export async function getEntityOverview(
   idOrSlug: string,
   { language = 'ko' }: { language?: Language } = {},
-): Promise<EntityOverviewResponse> {
+): Promise<GenRankResult<EntityOverviewResponse>> {
   return genrankGet<EntityOverviewResponse>(`/entities/${encodePathPart(idOrSlug)}/overview`, {
     language,
   });
