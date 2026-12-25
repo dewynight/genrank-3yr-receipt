@@ -478,8 +478,8 @@ v4.1 AI 심사 **54.1 / 80** 의 감점 6가지(디자인과 만듦새 4.8 · �
   1. **내 선반에 담기** — 현재 영수증 모델(캐논 SELPHY CP1500 · 프린터·스캐너 · 월 100장 · 구매일 오늘)을 localStorage 선반에 원클릭 저장.
      저장 후 버튼 `선반에 담김 ✓` + `내 선반 보기 →` 링크(`#shelf`)로 바뀝니다.
   2. **교체 주기 .ics 알림 받기** — `첫 교체 2027-01-28 · 33일마다 반복 · 3년 내 33회` 미리보기 + 원클릭 .ics 다운로드(RFC 5545, v4 `lib/ics.ts` 그대로).
-  - 390×844 실측: 바로가기 카드 2장 **top 482px / bottom 612px** — 모바일 하단 바(약 723px부터) 위, 스크롤 전 fold 안에 두 버튼 모두 들어옵니다.
-    이어서 바로 `AI 착각 지수 — … 역전 경보` 제목(top 671px→, v5 모바일 밀도 조정 후 더 위)이 fold 안에 보입니다.
+  - 390×844 **라이브 실측**: 바로가기 카드 2장 **top 422px / bottom 569px**(버튼 top 439–474 · 513–548) — 모바일 하단 바(약 723px부터) 위, 스크롤 전 fold 안에 두 버튼 모두 들어옵니다.
+    이어서 바로 `AI 착각 지수 — … 역전 경보` 제목(**616–680px**)까지 fold 안에 보입니다(모바일 히어로 패딩 12px 16px 8px·lede 13px·gap-section padding-top 22px 밀도 조정).
   - 1440×900 실측: quick strip **top 330px / bottom 396px**, 역전 티켓 첫 줄 **top 706px** — 데스크톱 첫 화면에 바로가기·요약 헤더·역전 티켓이 함께 들어옵니다.
 - **“누가 언제 여는가”** — 히어로에 `누가 언제 여는가` 태그로 명시:
   “이사·신혼 직후 프린터·커피머신·전동칫솔을 **결제하기 전날 밤**, ‘AI 1위’ 제품이 정말 싼지 확인하려는 **30대 직장인** —
@@ -674,7 +674,7 @@ Playwright 지연 주입 테스트(로컬 mock, `/api/category/products-home-cof
 - **회귀 단위 검증**: v4 단위 검증 42건 전부 PASS(FAIL 0) — BEP(프린터 81일·문서용 840일·커피 345일), AI 지수(캐논 4위·+3·100, 커피 83, 구강케어 1/3), 선반 토큰 왕복, `.ics`(첫 교체 2027-01-27 · INTERVAL 33 · COUNT 33 · CRLF · ≤75옥텟).
 - **v5 단위 검증 18건 전부 PASS** — `costPerScore`(스냅샷 점수 기준 캐논 22,639원/점@63.9 · 브라더 DCP-T536DW 7,601원/점; 라이브 API 점수 63.8812 기준 22,646원/점), `savingsVsAiTop`(프린터 1,151,760 · 커피 1,254,610 · 구강케어 244,690), `savingsBasis`(정수기·공기청정기·청소기 top-matched / 청소기 0원), `receiptGapMetricsFor`, `buildGapBoard` 합계(2,651,060 / 2,884,480 / 3곳), `formatWonPerScore`.
 - **Playwright QA(로컬 `next start` + mock GenRank API v2, 2026-12-26)**:
-  - 390×844 홈: overflow **0px**, fold 안 바로가기 2버튼(top 482 / 556, bottom 517 / 591) 확인, `#quick-start` 동작 —
+  - 390×844 홈: overflow **0px**, fold 안 바로가기 2버튼 확인(모바일 밀도 조정으로 최종 라이브 top 422–569px), `#quick-start` 동작 —
     `선반에 담기` → localStorage `genrank-3yr-shelf-v1`에 `canon-selphy-cp1500·usage 100·purchaseDate 2026-12-26` 저장 · 버튼 `선반에 담김 ✓`;
     `.ics 알림 받기` → 다운로드 `genrank3yr-reminder-canon-selphy-cp1500.ics` (`BEGIN:VCALENDAR`·`RRULE:FREQ=DAILY;INTERVAL=33;COUNT=33`·`VALARM`·CRLF 확인).
   - 영수증 `AI 착각 지표 · 2026-52주 측정`: AI 착각 지수 100 · GenRank 1위 → 3년 유지비 4위 (4종 중) · 괴리 +3 · AI 점수당 3년 비용 · AI 1위 대비 절감액 1,151,760원 렌더 확인.
