@@ -190,20 +190,14 @@ export function ShelfSection() {
 
   return (
     <section className="section shelf-section" id="shelf" aria-labelledby="shelf-title">
-      <div className="shelf-head">
-        <div>
-          <p className="section-kicker">My Appliance Shelf</p>
-          <h2 className="section-title" id="shelf-title">
-            내 선반{' '}
-            <span className="shelf-count" aria-label={`저장한 가전 ${items.length}개`}>
-              {shelf.ready ? items.length : '·'}
-            </span>
-          </h2>
-        </div>
-        <p className="shelf-lede">
+      <div className="section-head">
+        <h2 className="section-title" id="shelf-title">
+          내 선반 <span className="shelf-count" aria-label={`저장한 가전 ${items.length}개`}>{shelf.ready ? items.length : '·'}</span>
+        </h2>
+        <p className="section-lede">
           저장한 가전의 <strong>오늘 기준 누적 소모품비</strong>, <strong>다음 교체일 D-day</strong>,{' '}
-          <strong>3년 만료 잔여일</strong>을 한 화면에서 봅니다. 구매일과 사용량을 바꾸면 즉시 다시 계산합니다.
-          저장은 이 브라우저(localStorage)에만 남고, 서버로 보내지 않습니다.
+          <strong>3년 만료 잔여일</strong>을 한 화면에서 봅니다. 구매일과 사용량을 바꾸면 즉시 다시 계산합니다. 저장은 이
+          브라우저(localStorage)에만 남고, 서버로 보내지 않습니다.
         </p>
       </div>
 
@@ -226,8 +220,8 @@ export function ShelfSection() {
         <div className="shelf-empty">
           <p className="shelf-empty-title">아직 담은 가전이 없습니다.</p>
           <p className="shelf-empty-desc">
-            아래 영수증의 <strong>[내 선반에 저장]</strong> 버튼을 누르면 지금 계산 중인 모델·사용량·구매일(오늘)이
-            여기에 담깁니다. 또는 예시 프리셋으로 바로 시작해 보세요.
+            위 영수증의 <strong>내 선반에 담기</strong>를 누르면 지금 계산 중인 모델·사용량·구매일(오늘)이 여기에 담깁니다.
+            또는 예시 프리셋으로 바로 시작해 보세요.
           </p>
           <div className="shelf-presets" role="group" aria-label="예시 프리셋으로 선반 시작">
             {SHELF_PRESETS.map((preset, i) => (
@@ -244,19 +238,15 @@ export function ShelfSection() {
               </button>
             ))}
           </div>
-          <p className="shelf-empty-hint">
-            예시 프리셋은 각 카테고리 기본 사용량으로 담깁니다 — 담은 뒤 사용량·구매일을 자유롭게 고칠 수 있습니다.
-          </p>
+          <p className="shelf-empty-hint">예시 프리셋은 각 카테고리 기본 사용량으로 담깁니다 — 담은 뒤 사용량·구매일을 고칠 수 있습니다.</p>
         </div>
       ) : (
         <>
           <div className="shelf-toolbar">
-            <button type="button" className="btn-paper btn-sm" onClick={shareShelf}>
+            <button type="button" className="btn-outline btn-sm" onClick={shareShelf}>
               {copied ? '공유 링크 복사됨 ✓' : '선반 공유 링크 복사'}
             </button>
-            <span className="shelf-toolbar-hint">
-              링크를 카카오톡·슬랙에 붙여 다른 기기에서도 같은 선반을 복원합니다.
-            </span>
+            <span className="shelf-toolbar-hint">링크를 카카오톡·슬랙에 붙여 다른 기기에서도 같은 선반을 복원합니다.</span>
           </div>
           <ul className="shelf-list">
             {statuses.map(({ item, status }) => {
@@ -272,7 +262,7 @@ export function ShelfSection() {
                       <h3>{status?.modelName ?? resolved?.model.name ?? item.modelId}</h3>
                     </div>
                     <div className="shelf-item-links">
-                      <Link href={`/?cat=${item.categoryKey}&model=${item.modelId}&usage=${item.usage}#receipt`} className="shelf-link">
+                      <Link href={`/?cat=${item.categoryKey}&model=${item.modelId}&usage=${item.usage}#top`} className="shelf-link">
                         영수증 보기 →
                       </Link>
                     </div>
@@ -348,7 +338,7 @@ export function ShelfSection() {
                         <button type="button" className="btn-ink btn-sm" onClick={applyEdit}>
                           저장
                         </button>
-                        <button type="button" className="btn-paper btn-sm" onClick={() => setEditing(null)}>
+                        <button type="button" className="btn-outline btn-sm" onClick={() => setEditing(null)}>
                           취소
                         </button>
                       </div>
@@ -356,11 +346,11 @@ export function ShelfSection() {
                   ) : null}
 
                   <div className="shelf-actions">
-                    <button type="button" className="btn-paper btn-sm" onClick={() => downloadIcsFor(item)}>
+                    <button type="button" className="btn-outline btn-sm" onClick={() => downloadIcsFor(item)}>
                       교체 알림 .ics
                     </button>
                     {link ? (
-                      <a className="btn-paper btn-sm" href={link.url} target="_blank" rel="noopener noreferrer">
+                      <a className="btn-outline btn-sm" href={link.url} target="_blank" rel="noopener noreferrer">
                         {link.linkLabel} <span aria-hidden="true">↗</span>
                       </a>
                     ) : (

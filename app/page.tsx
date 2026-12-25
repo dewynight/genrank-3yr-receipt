@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { CategoryIcon } from '@/components/CategoryIcon';
-import { GapIndexBoard } from '@/components/GapIndexBoard';
 import { JsonLd } from '@/components/JsonLd';
-import { QuickStartStrip } from '@/components/QuickStartStrip';
 import { ReceiptCalculator, type CategoryBundle } from '@/components/ReceiptCalculator';
+import { ReversalList } from '@/components/ReversalList';
 import { ShelfSection } from '@/components/ShelfSection';
 import { quoteModel } from '@/lib/calc';
 import { CATEGORY_CONFIGS, DEFAULT_CATEGORY_KEY, getCategoryConfig, type CategoryConfig } from '@/lib/categories';
@@ -64,13 +62,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   if (!st.quote || !st.category) {
     return { title: '3년 진짜 영수증 — 본체만 보고 샀을 때, 3년 뒤 영수증은 다르다' };
   }
-  const input = {
-    config: st.config,
-    category: st.category,
-    quote: st.quote,
-    usage: st.usage,
-    view: st.view,
-  };
+  const input = { config: st.config, category: st.category, quote: st.quote, usage: st.usage, view: st.view };
   const title = buildReceiptTitle(input);
   const description = buildReceiptDescription(input);
   const query = buildReceiptQuery(st.catKey, st.modelId, st.usage, true);
@@ -103,12 +95,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
         },
       ],
     },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: [ogUrl],
-    },
+    twitter: { card: 'summary_large_image', title, description, images: [ogUrl] },
   };
 }
 
@@ -116,7 +103,6 @@ interface CardSummary {
   config: CategoryConfig;
   overall: string;
   valueTop: string;
-  valueQuestion: string;
   flipped: boolean;
   modelName: string | null;
   usage: number;
@@ -125,11 +111,8 @@ interface CardSummary {
   ratio: number | null;
   modelRank: number | null;
   modelRankNote: string | null;
-  modelBestQuestionRank: number | null;
-  totalPosition: 'min' | 'max' | 'mid' | null;
-  totalPositionRank: number | null;
   validCount: number;
-  excluded: string[];
+  totalPositionRank: number | null;
 }
 
 function buildCardSummaries(): CardSummary[] {
@@ -150,35 +133,16 @@ function buildCardSummaries(): CardSummary[] {
       .slice()
       .sort((a, b) => a.total - b.total);
     const quote = model ? (quotes.find((q) => q.model.id === model.id) ?? null) : null;
-    const excluded = quotes
-      .filter((q) => !q.valid)
-      .map((q) => `${q.model.name}: ${q.invalidReason ?? '가격 미확인'}으로 3년 계산 제외`);
     const matches = curatedMatchesForCategory(config.key);
     const matchedSlug = model ? matches[model.id] : undefined;
     const rankRow = matchedSlug ? (snap.rankings.find((r) => r.slug === matchedSlug) ?? null) : null;
-    let bestQuestionRank: number | null = null;
-    if (matchedSlug) {
-      for (const q of snap.questions) {
-        for (const t of q.top) {
-          if (t.slug === matchedSlug && (bestQuestionRank === null || t.rank < bestQuestionRank)) {
-            bestQuestionRank = t.rank;
-          }
-        }
-      }
-    }
-    let totalPosition: CardSummary['totalPosition'] = null;
-    let totalPositionRank: number | null = null;
-    if (quote && quote.valid && valid.length > 0) {
-      totalPositionRank = valid.findIndex((q) => q.model.id === quote.model.id) + 1;
-      totalPosition =
-        totalPositionRank === 1 ? 'min' : totalPositionRank === valid.length ? 'max' : 'mid';
-    }
+    const totalPositionRank =
+      quote && quote.valid ? valid.findIndex((q) => q.model.id === quote.model.id) + 1 : null;
 
     cards.push({
       config,
       overall: overall?.name ?? '—',
       valueTop: valueTop?.name ?? '—',
-      valueQuestion: valueQuestion?.text ?? '',
       flipped: Boolean(overall && valueTop && !sameName(overall.name, valueTop.name)),
       modelName: model?.name ?? null,
       usage: category.defaultUsage,
@@ -186,13 +150,9 @@ function buildCardSummaries(): CardSummary[] {
       total: quote && quote.valid ? quote.total : null,
       ratio: quote && quote.valid ? quote.ratio : null,
       modelRank: rankRow?.rank ?? null,
-      modelRankNote:
-        rankRow && model ? rankEntityNote(rankRow.name, model.genrankName ?? model.name) : null,
-      modelBestQuestionRank: bestQuestionRank,
-      totalPosition,
-      totalPositionRank,
+      modelRankNote: rankRow && model ? rankEntityNote(rankRow.name, model.genrankName ?? model.name) : null,
       validCount: valid.length,
-      excluded,
+      totalPositionRank,
     });
   }
   return cards;
@@ -220,12 +180,6 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   }
 
   const cards = buildCardSummaries();
-  const flippedCount = cards.filter((c) => c.flipped).length;
-  const modelCount = CONSUMABLES.categories.reduce((n, c) => n + c.models.length, 0);
-  const calculableCount = CONSUMABLES.categories.reduce((n, c) => {
-    const period = c.usagePeriod ?? getCategoryConfig(c.categoryKey)?.period ?? 'month';
-    return n + c.models.filter((m) => quoteModel(m, c.defaultUsage, period, HORIZON_YEARS).valid).length;
-  }, 0);
   const placeholder = isPlaceholderData();
   const origin = siteOrigin();
 
@@ -266,60 +220,6 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
     <>
       <JsonLd data={jsonLd} />
 
-      <section className="hero">
-        <div className="hero-topline">
-          <p className="hero-kicker">
-            <span>AI 추천 × 3년 소모품 영수증</span>
-            <span className="kicker-src"> · Source: GenRank.com</span>
-          </p>
-          <ul className="hero-chips" aria-label="데이터 범위">
-            <li>{CATEGORY_CONFIGS.length}개 카테고리</li>
-            <li>
-              {modelCount}개 모델({calculableCount}개 계산 가능)
-            </li>
-            <li>
-              GenRank {SNAPSHOT.edition.week}주 · v{SNAPSHOT.edition.methodologyVersion}
-            </li>
-            <li>{HORIZON_YEARS}년 총비용</li>
-          </ul>
-        </div>
-        <h1 className="hero-title">
-          AI 추천 1위, <br className="only-mobile" />
-          <em>3년 영수증에선 최고액</em>이었다
-        </h1>
-        <p className="hero-lede">
-          GenRank.com 주간 순위(측정 주 {SNAPSHOT.edition.week}주) <strong>AI 추천 1위</strong>와 공식몰 실측{' '}
-          <strong>3년 총액 순위</strong>를 매주 맞대어 <strong>「AI 착각 지수」</strong>로 계산합니다.{' '}
-          {cards.length}개 카테고리 중 {gapBoard.aiTopHeaviestCategories.length}곳에서 AI 종합 1위가 3년 총액 최고액으로
-          뒤집혔습니다. 잉크·캡슐·필터·칫솔모를 본체값에 3년치로 붙인 열전사 영수증은 사용량에 따라 다시 찍힙니다.
-        </p>
-        <p className="hero-who">
-          <span className="hero-who-tag">누가 언제 여는가</span>
-          <span>
-            이사·신혼 직후 프린터·커피머신·전동칫솔을 <strong>결제하기 전날 밤</strong>, &ldquo;AI 1위&rdquo; 제품이 정말 싼지
-            확인하려는 <strong>30대 직장인</strong> — 결제 전날 밤 AI 착각 지수와 3년 영수증을 확인하고, 사고 난 뒤엔 내 선반과{' '}
-            <strong>.ics 교체 알림</strong>으로 3년 유지비를 추적합니다.
-          </span>
-        </p>
-      </section>
-
-      {st.quote && st.category && st.modelId ? (
-        <QuickStartStrip
-          categoryKey={st.catKey}
-          modelId={st.modelId}
-          modelName={st.quote.model.name}
-          categoryLabel={st.category.label}
-          usageLabel={st.category.usageLabel}
-          usage={st.usage}
-          unit={st.category.usageUnit ?? ''}
-          period={st.category.usagePeriod ?? st.config.period}
-        />
-      ) : null}
-
-      <GapIndexBoard categories={gapCategories} board={gapBoard} />
-
-      <ShelfSection />
-
       <ReceiptCalculator
         tabs={tabs}
         bundles={bundles}
@@ -330,90 +230,51 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
         datasetPlaceholder={placeholder}
         issuedOn={CONSUMABLES.generatedAt}
         mode="home"
-      />
+      >
+        <ReversalList categories={gapCategories} board={gapBoard} />
+      </ReceiptCalculator>
+
+      <ShelfSection />
 
       <section className="section" id="categories" aria-labelledby="categories-title">
         <div className="section-head">
-          <p className="section-kicker">Six Categories</p>
           <h2 className="section-title" id="categories-title">
             카테고리별 3년 영수증
           </h2>
           <p className="section-lede">
-            각 카테고리의 GenRank 종합 1위(전체 질문 합산)와 유지비·가성비 질문 1위를 나란히 두고, 기본 사용량 가정에서
-            3년 총액을 계산했습니다. 카테고리 이름을 누르면 전체 모델 비교표와 GenRank 질문·순위를 볼 수 있습니다.
+            각 카테고리의 GenRank 종합 1위와 유지비·가성비 질문 1위를 나란히 두고, 기본 사용량 가정에서 3년 총액을 계산했습니다.
+            카테고리 이름을 누르면 전체 모델 비교표와 GenRank 질문·순위를 볼 수 있습니다.
           </p>
         </div>
 
-        <div className="cat-cards">
+        <ul className="cat-list">
           {cards.map((card) => (
-            <div key={card.config.key} className="cat-card">
-              <div className="cat-card-top">
-                <span className="cat-card-icon">
-                  <CategoryIcon glyph={card.config.glyph} size={22} />
-                </span>
-                <span className="cat-card-en">{card.config.english}</span>
-              </div>
-              <h3>
-                <Link href={`/c/${card.config.key}`}>{card.config.fullLabel}</Link>
-              </h3>
-              <p className="cat-card-fact">{card.config.headlineFact}</p>
-              <dl className="cat-card-flip">
-                <div>
-                  <dt>GenRank 종합 1위</dt>
-                  <dd>{card.overall}</dd>
-                </div>
-                <div>
-                  <dt>{card.config.valueTag}</dt>
-                  <dd>{card.valueTop}</dd>
-                </div>
-              </dl>
-              <p className="cat-card-model">
-                <span className="cat-card-model-tag">기본 계산 · 최대 배수 모델</span>
-                <span>
-                  {card.modelName ? `${card.modelName} · ` : ''}
-                  {formatInt(card.usage)}
-                  {card.unit} 기준
-                </span>
-              </p>
-              {card.modelRank !== null ? (
-                <p className="cat-card-rank">
-                  GenRank 종합 {card.modelRank}위
-                  {card.modelRankNote ? ` (${card.modelRankNote})` : ''}
-                  {card.modelBestQuestionRank !== null ? ` · 질문 최고 ${card.modelBestQuestionRank}위` : ''}
-                </p>
-              ) : null}
-              <div className="cat-card-foot">
-                <span className="cat-card-total">
+            <li key={card.config.key} className="cat-row">
+              <div className="cat-row-main">
+                <Link href={`/c/${card.config.key}`} className="cat-row-name">
+                  {card.config.fullLabel}
+                </Link>
+                <span className="cat-row-total">
                   {card.total !== null ? formatWon(card.total) : '가격 확인 필요'}
                   {card.ratio !== null ? <small> · 본체의 {card.ratio.toFixed(1)}배</small> : null}
                 </span>
-                <span className="cat-card-go">
-                  <Link href={`/c/${card.config.key}`}>3년 영수증 보기 →</Link>
-                </span>
               </div>
-              <p className="cat-card-origin">
-                <a href={genrankCategoryUrl(card.config.key)} target="_blank" rel="noopener noreferrer">
-                  GenRank 원문 보기 <span aria-hidden="true">↗</span>
-                </a>
-                <span className="row-week-tag">· {SNAPSHOT.edition.week}주 측정</span>
+              <p className="cat-row-meta">
+                GenRank 1위 <strong>{card.overall}</strong> · {card.config.valueTag} 1위 <strong>{card.valueTop}</strong>
+                {card.totalPositionRank !== null ? ` · 3년 총액 ${card.totalPositionRank}위 (${card.validCount}개 중)` : ''}
               </p>
-              {card.totalPosition !== null ? (
-                <p className="cat-card-pos">
-                  {card.totalPosition === 'min'
-                    ? `카테고리 3년 총액 최저 (${card.validCount}개 중)`
-                    : card.totalPosition === 'max'
-                      ? `카테고리 3년 총액 최고 (${card.validCount}개 중)`
-                      : `카테고리 3년 총액 ${card.totalPositionRank}위 (${card.validCount}개 중)`}
-                </p>
-              ) : null}
-              {card.excluded.map((line) => (
-                <p key={line} className="cat-card-excluded">
-                  {line}
-                </p>
-              ))}
-            </div>
+              <p className="cat-row-sub">
+                <span>{card.config.headlineFact}</span>
+                <span className="cat-row-links">
+                  <Link href={`/c/${card.config.key}`}>3년 영수증 보기 →</Link>
+                  <a href={genrankCategoryUrl(card.config.key)} target="_blank" rel="noopener noreferrer">
+                    {SNAPSHOT.edition.week}주, GenRank.com 원문 <span aria-hidden="true">↗</span>
+                  </a>
+                </span>
+              </p>
+            </li>
           ))}
-        </div>
+        </ul>
         {placeholder ? (
           <p className="notice-line">
             현재 표시되는 가격은 예시(검증 대기) 값입니다. 공식 판매처 실측 가격 데이터가 반영되면 같은 스키마로 자동 교체됩니다.
@@ -421,70 +282,59 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
         ) : null}
       </section>
 
-      <section className="section" id="method" aria-labelledby="method-title">
-        <div className="method-grid">
-          <div>
-            <p className="section-kicker">How It Works</p>
-            <h2 className="section-title" id="method-title">
-              전기요금이 아니라, 계속 사야 하는 소모품입니다
-            </h2>
-            <p className="section-lede">
-              &lsquo;한 달 뒤 고지서&rsquo;가 전기요금을 봤다면, 3년 진짜 영수증은 <strong>잉크·캡슐·필터·칫솔모</strong>처럼
-              사는 동안 계속 결제하게 되는 품목을 봅니다. 그리고 같은 카테고리에서도 AI가 어떤 질문에 어떻게 답하는지
-              나란히 대조합니다.
-            </p>
-            <ol className="method-steps">
-              <li>
-                <span className="step-no">01</span>
-                <span>
-                  <strong>GenRank 교차 대조</strong> — GenRank 카테고리 종합 1위(전체 질문 합산)와 유지비·가성비 질문
-                  1위를 GenRank.com API v2 응답(미응답 시 같은 주차 공개 페이지 스냅샷, 주간 에디션{' '}
-                  {SNAPSHOT.edition.week})에서 가져와 나란히 보여 줍니다.
-                </span>
-              </li>
-              <li>
-                <span className="step-no">02</span>
-                <span>
-                  <strong>공식 판매처 가격</strong> — 본체 가격과 소모품 SKU 단가, 1회 구매로 충당되는 사용량(장·캡슐·L·시간·회)을
-                  출처 URL·수집일과 함께 기록했습니다. {PRICE_BASIS_LABEL} 기준이며 쿠폰·카드 할인·배송비는
-                  제외했습니다.
-                </span>
-              </li>
-              <li>
-                <span className="step-no">03</span>
-                <span>
-                  <strong>3년 계산</strong> — 사용량 슬라이더를 움직이면 ⌈연 사용량 × 3년 ÷ 소모품 1회 분량⌉으로 구매 횟수를
-                  다시 계산해 본체 + 소모품 3년 총액과 &lsquo;본체의 몇 배&rsquo; 도장을 실시간으로 찍습니다.
-                </span>
-              </li>
-              <li>
-                <span className="step-no">04</span>
-                <span>
-                  <strong>투명한 가정</strong> — 모든 모델의 출처·가정·수집일을 영수증 아래에서 펼쳐 볼 수 있고, 재현 URL과
-                  요약 문구로 같은 가정을 그대로 공유할 수 있습니다.
-                </span>
-              </li>
-            </ol>
-          </div>
-          <aside className="method-aside">
-            <h3>읽을 때 알아 둘 점</h3>
-            <ul>
-              <li>
-                특정 브랜드가 소비자를 속였다는 뜻이 아닙니다. 본체 가격만 보면 놓치기 쉬운 3년 총비용을 사실대로 계산한
-                것입니다.
-              </li>
-              <li>GenRank.com 순위는 AI 답변에서의 언급 기준이며 품질·판매 순위가 아닙니다.</li>
-              <li>소모품 교체 주기와 사용량은 표준 가정이며 실제 구매가·사용 습관에 따라 달라집니다.</li>
-              <li>가격은 {PRICE_BASIS_LABEL}로 쿠폰·카드 할인·배송비를 제외했습니다.</li>
-            </ul>
-            <p className="aside-source">
-              AI 추천 순위 · Source: GenRank.com (한국 인덱스 {SNAPSHOT.edition.week}주 · {SNAPSHOT.edition.weekStart}{' '}
-              에디션 · 방법론 v{SNAPSHOT.edition.methodologyVersion} · {SNAPSHOT.edition.measuredPanel})
-              <br />
-              가격 · {CONSUMABLES.generatedAt} 수집
-              {placeholder ? ' · 예시(검증 대기)' : ''}
-            </p>
-          </aside>
+      <section className="section method-section" id="method" aria-labelledby="method-title">
+        <div className="section-head">
+          <h2 className="section-title" id="method-title">
+            계산 방법
+          </h2>
+          <p className="section-lede">
+            전기요금이 아니라, 사는 동안 계속 결제하게 되는 잉크·캡슐·필터·칫솔모를 봅니다. GenRank.com AI 추천 순위와 공식몰
+            실측 3년 총액을 같은 사용량 가정에서 나란히 비교합니다.
+          </p>
+        </div>
+        <ol className="method-steps">
+          <li>
+            <span className="step-no">01</span>
+            <span>
+              <strong>GenRank 교차 대조</strong> — GenRank.com API v2 응답(미응답 시 같은 주차 공개 페이지 스냅샷, 주간 에디션{' '}
+              {SNAPSHOT.edition.week})에서 카테고리 종합 1위와 유지비·가성비 질문 1위를 가져옵니다.
+            </span>
+          </li>
+          <li>
+            <span className="step-no">02</span>
+            <span>
+              <strong>공식 판매처 가격</strong> — 본체 가격과 소모품 단가, 1회 구매로 충당되는 사용량을 출처 URL·수집일과 함께
+              기록했습니다. {PRICE_BASIS_LABEL} 기준이며 쿠폰·카드 할인·배송비는 제외했습니다.
+            </span>
+          </li>
+          <li>
+            <span className="step-no">03</span>
+            <span>
+              <strong>3년 계산</strong> — 사용량 슬라이더를 움직이면 ⌈연 사용량 × 3년 ÷ 소모품 1회 분량⌉으로 구매 횟수를 다시
+              계산해 본체 + 소모품 3년 총액과 &lsquo;본체의 몇 배&rsquo;를 실시간으로 찍습니다.
+            </span>
+          </li>
+          <li>
+            <span className="step-no">04</span>
+            <span>
+              <strong>투명한 가정</strong> — 모든 모델의 출처·가정·수집일을 접어 둔 &lsquo;가격 출처 · 계산 가정&rsquo;에서 펼쳐
+              볼 수 있고, 재현 URL과 요약 문구로 같은 가정을 공유할 수 있습니다.
+            </span>
+          </li>
+        </ol>
+        <div className="method-notes">
+          <p>
+            특정 브랜드가 소비자를 속였다는 뜻이 아닙니다. 본체 가격만 보면 놓치기 쉬운 3년 총비용을 사실대로 계산한 것입니다.
+            GenRank.com 순위는 AI 답변에서의 언급 기준이며 품질·판매 순위가 아닙니다. 소모품 교체 주기와 사용량은 표준
+            가정이며 실제 구매가·사용 습관에 따라 달라집니다. 가격은 {PRICE_BASIS_LABEL}로 쿠폰·카드 할인·배송비를
+            제외했습니다.
+          </p>
+          <p className="aside-source">
+            AI 추천 순위 · Source: GenRank.com (한국 인덱스 {SNAPSHOT.edition.week}주 · {SNAPSHOT.edition.weekStart} 에디션 ·
+            방법론 v{SNAPSHOT.edition.methodologyVersion} · {SNAPSHOT.edition.measuredPanel}) · 가격 {CONSUMABLES.generatedAt}{' '}
+            수집{placeholder ? ' · 예시(검증 대기)' : ''} · {formatInt(CONSUMABLES.categories.reduce((n, c) => n + c.models.length, 0))}개
+            모델
+          </p>
         </div>
       </section>
     </>

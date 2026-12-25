@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { BepPanel } from '@/components/BepPanel';
 import { CategoryIcon } from '@/components/CategoryIcon';
@@ -10,14 +10,13 @@ import { LinkifiedText } from '@/components/LinkifiedText';
 import { ReceiptPaper } from '@/components/ReceiptPaper';
 import { ShareModal } from '@/components/ShareModal';
 import { useShelf } from '@/components/useShelf';
-import { periodLabel } from '@/lib/calc';
-import { quoteCategory } from '@/lib/calc';
+import { periodLabel, quoteCategory } from '@/lib/calc';
 import type { CategoryConfig } from '@/lib/categories';
 import { PRICE_BASIS_LABEL } from '@/lib/copy';
 import type { CategoryView } from '@/lib/data';
 import { formatKstDateTime, formatKstTime, kstTodayIso } from '@/lib/dates';
 import { formatInt, formatScore, formatWon } from '@/lib/format';
-import { computeGapForCategory, formatGapSigned, receiptGapMetricsFor } from '@/lib/gapIndex';
+import { computeGapForCategory, receiptGapMetricsFor } from '@/lib/gapIndex';
 import { buildReplacementIcs, downloadIcs } from '@/lib/ics';
 import { normalizeName, rankEntityNote } from '@/lib/match';
 import { getPurchaseLink } from '@/lib/purchase-links';
@@ -29,28 +28,7 @@ import {
   buildReceiptQuery,
   resolveModelId,
   resolveUsage,
-  usagePresets,
 } from '@/lib/ui-state';
-
-/** Model ids behind the two sides of the GenRank cross-check card (curated matches, including unquoted or invalid ones). */
-function flipSideModelIds(
-  view: CategoryView | null,
-  category: ConsumablesCategory,
-  matches: Record<string, string>,
-): Set<string> {
-  const ids = new Set<string>();
-  if (!view) return ids;
-  if (view.overallQuote) ids.add(view.overallQuote.modelId);
-  if (view.valueQuote) ids.add(view.valueQuote.modelId);
-  for (const side of [view.overallTop, view.valueTop]) {
-    if (!side) continue;
-    const model =
-      category.models.find((m) => matches[m.id] === side.slug) ??
-      category.models.find((m) => Boolean(m.note && side.name && m.note.includes(side.name)));
-    if (model) ids.add(model.id);
-  }
-  return ids;
-}
 
 export interface CategoryBundle {
   config: CategoryConfig;
@@ -69,6 +47,8 @@ export interface ReceiptCalculatorProps {
   datasetPlaceholder: boolean;
   issuedOn: string;
   mode: 'home' | 'category';
+  /** Server-rendered blocks placed between the first screen and the model list (home: AI 1위 역전 목록). */
+  children?: ReactNode;
 }
 
 export function ReceiptCalculator({
@@ -81,6 +61,7 @@ export function ReceiptCalculator({
   datasetPlaceholder,
   issuedOn,
   mode,
+  children,
 }: ReceiptCalculatorProps) {
   const [catKey, setCatKey] = useState(initialCategoryKey);
   const [viewMap, setViewMap] = useState<Record<string, CategoryView | null>>(() => {
@@ -110,12 +91,21 @@ export function ReceiptCalculator({
   const [todayIso, setTodayIso] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<Record<string, string>>({});
   const [receiptNotice, setReceiptNotice] = useState<string | null>(null);
+  const [icsDone, setIcsDone] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
 
   // Today's KST date is resolved on the client after mount (keeps SSR output stable).
   useEffect(() => {
     setTodayIso(kstTodayIso());
   }, []);
+
+  // Server-driven ?cat= navigation (e.g. clicking a model in the AI 1위 역전 목록) sends a new
+  // initialCategoryKey prop without remounting this client component — follow it.
+  useEffect(() => {
+    setCatKey(initialCategoryKey);
+    setReceiptNotice(null);
+    setIcsDone(false);
+  }, [initialCategoryKey]);
 
   const bundle = bundles[catKey] ?? bundles[initialCategoryKey];
   const { config, consumables: category, matches } = bundle;
@@ -144,18 +134,23 @@ export function ReceiptCalculator({
         .sort((a, b) => a.total - b.total),
     [visibleQuotes],
   );
+  // Simple ranked list: 3년 총액 오름차순, 계산 불가 모델은 맨 뒤.
+  const orderedQuotes = useMemo(
+    () => [...visibleValid, ...visibleQuotes.filter((q) => !(q.valid && Number.isFinite(q.total)))],
+    [visibleValid, visibleQuotes],
+  );
   const searchTerm = (searchQuery[catKey] ?? '').trim();
   const listedQuotes = useMemo(() => {
-    if (!searchTerm) return visibleQuotes;
+    if (!searchTerm) return orderedQuotes;
     const term = normalizeName(searchTerm);
     const raw = searchTerm.toLowerCase();
-    return visibleQuotes.filter(
+    return orderedQuotes.filter(
       (q) =>
         normalizeName(q.model.name).includes(term) ||
         q.model.brand.toLowerCase().includes(raw) ||
         (q.model.type ?? '').toLowerCase().includes(raw),
     );
-  }, [visibleQuotes, searchTerm]);
+  }, [orderedQuotes, searchTerm]);
   const visibleCheapest = visibleValid[0] ?? null;
   const selectedQuote =
     visibleQuotes.find((q) => q.model.id === modelId) ??
@@ -171,7 +166,7 @@ export function ReceiptCalculator({
   }, [view]);
 
   // Lazily load another category's GenRank view when switching tabs on the home page.
-  // Slow response → skeleton after 3.5s, hard timeout after 8s → fallback error card with retry
+  // Slow response → quiet hint after 3.5s, hard timeout after 8s → fallback error with retry
   // (the price / 3-year receipt side keeps working with local data).
   useEffect(() => {
     if (viewMap[catKey] !== undefined) return;
@@ -231,12 +226,12 @@ export function ReceiptCalculator({
       setModelChoice((prev) => (prev[initialCategoryKey] ? prev : { ...prev, [initialCategoryKey]: requestedModel }));
     }
     if (requestedUsage) {
-      const category = bundles[initialCategoryKey]?.consumables;
-      if (category) {
+      const cat = bundles[initialCategoryKey]?.consumables;
+      if (cat) {
         setUsageChoice((prev) =>
           prev[initialCategoryKey] !== undefined
             ? prev
-            : { ...prev, [initialCategoryKey]: resolveUsage(category, requestedUsage) },
+            : { ...prev, [initialCategoryKey]: resolveUsage(cat, requestedUsage) },
         );
       }
     }
@@ -285,7 +280,7 @@ export function ReceiptCalculator({
     return map;
   }, [gapSummary]);
 
-  // v5 primary metrics printed on the receipt itself (AI 착각 지수 · 점수당 비용 · 절감액).
+  // v5 primary metrics printed on the receipt itself (AI 착각 지수 · 점수당 비용).
   const receiptGapMetrics = useMemo(
     () => (gapSummary ? receiptGapMetricsFor(gapSummary, selectedQuote?.model.id ?? '') : null),
     [gapSummary, selectedQuote?.model.id],
@@ -294,6 +289,7 @@ export function ReceiptCalculator({
   const setModel = useCallback(
     (id: string) => {
       setModelChoice((prev) => ({ ...prev, [catKey]: id }));
+      setIcsDone(false);
     },
     [catKey],
   );
@@ -320,6 +316,7 @@ export function ReceiptCalculator({
   const switchCategory = useCallback((key: string) => {
     setCatKey(key);
     setReceiptNotice(null);
+    setIcsDone(false);
   }, []);
 
   const openShare = useCallback(() => {
@@ -336,7 +333,7 @@ export function ReceiptCalculator({
 
   if (!selectedQuote) {
     return (
-      <div className="empty-state workspace-empty">
+      <div className="empty-state">
         <p>
           <strong>이 카테고리의 가격 데이터가 아직 준비되지 않았습니다.</strong>
         </p>
@@ -388,6 +385,7 @@ export function ReceiptCalculator({
       return;
     }
     downloadIcs(reminder);
+    setIcsDone(true);
     setReceiptNotice(
       `교체 알림(.ics)을 내려받았습니다 — 첫 교체 ${reminder.firstReplacementDate} · ${reminder.intervalDays}일마다 반복 · 3년 내 ${reminder.count}회`,
     );
@@ -397,7 +395,7 @@ export function ReceiptCalculator({
     if (!shelfEntry) return;
     shelf.update(shelfKey, { purchaseDate: value });
   };
-  const presets = usagePresets(category);
+
   const step = category.usageStep ?? 1;
   const cheapest = visibleCheapest;
   const selectedRankRow = matches[selectedQuote.model.id]
@@ -416,253 +414,326 @@ export function ReceiptCalculator({
     ? visibleValid.findIndex((q) => q.model.id === selectedQuote.model.id) + 1
     : 0;
   const receiptPosition =
-    selectedQuote.valid && positionRank > 0 && validCount > 0
-      ? { rank: positionRank, total: validCount }
-      : null;
-  const flipSides = flipSideModelIds(view, category, matches);
-  const emphasizesDefaultNote = Boolean(view?.flipped) && !flipSides.has(selectedQuote.model.id);
-  const docOnlyQuotes = quotesInfo.quotes.filter((q) => q.model.type !== '포토프린터');
-  const docOnlyValid = docOnlyQuotes
-    .filter((q) => q.valid && Number.isFinite(q.total))
-    .slice()
-    .sort((a, b) => a.total - b.total);
-  const docOnlyCheapest = docOnlyValid[0] ?? null;
-  const usageBasisBadge = config.fairnessNote && selectedQuote.model.type
-    ? selectedQuote.model.type === '포토프린터'
-      ? '엽서 1장=용지+잉크 기준'
-      : '문서 1장=잉크/토너만(종이값 제외) 기준'
-    : null;
-  const flipBasisLabel = `${periodLabel(period)} ${formatInt(category.defaultUsage)}${unit} 기준`;
+    selectedQuote.valid && positionRank > 0 && validCount > 0 ? { rank: positionRank, total: validCount } : null;
+
+  // Hero big-number caption: AI rank → 3-year total rank (from the GenRank view when available).
+  const heroGapRow = gapByModel.get(selectedQuote.model.id) ?? null;
+  const heroRankNote =
+    heroGapRow && heroGapRow.matched
+      ? `AI ${heroGapRow.genrankRank}위 → 총액 ${heroGapRow.costRank}위`
+      : receiptPosition
+        ? `카테고리 3년 총액 ${receiptPosition.rank}위 (${receiptPosition.total}개 중)`
+        : null;
+
+  const usageLabelFull = /(하루|월|년|연간|매일|일평균)/.test(category.usageLabel)
+    ? category.usageLabel
+    : `${periodLabel(period)} ${category.usageLabel}`;
 
   return (
     <>
-      <div className="workspace">
-        <div className="ws-tabs cat-tabs" role="tablist" aria-label="카테고리 선택">
-          {tabs.map((tab) => {
-            const active = tab.key === catKey;
-            const iconGlyph = (bundles[tab.key] ?? bundle).config.glyph;
-            return mode === 'home' ? (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                className={`cat-tab ${active ? 'active' : ''}`}
-                onClick={() => switchCategory(tab.key)}
-              >
-                <CategoryIcon glyph={iconGlyph} size={18} />
-                <span>{tab.tabLabel}</span>
-              </button>
+      <section className={`hero studio-hero ${mode === 'category' ? 'is-category' : ''}`} id="top">
+        <div className="hero-grid">
+          <div className="hero-left">
+            {mode === 'home' ? (
+              <>
+                <p className="hero-situation">결제 전날 밤, 프린터·커피머신·칫솔 사기 직전.</p>
+                <h1 className="hero-title">
+                  AI 추천 1위,
+                  <br />
+                  3년 뒤 얼마?
+                </h1>
+              </>
             ) : (
-              <Link
-                key={tab.key}
-                role="tab"
-                aria-selected={active}
-                className={`cat-tab ${active ? 'active' : ''}`}
-                href={`/c/${tab.key}`}
-              >
-                <CategoryIcon glyph={iconGlyph} size={18} />
-                <span>{tab.tabLabel}</span>
-              </Link>
-            );
-          })}
-        </div>
+              <p className="hero-situation">
+                GenRank {view?.weekLabel ?? '—'} · {usageLabelFull} {formatInt(usage)}
+                {unit} · {horizonYears}년 총액
+              </p>
+            )}
 
-        <div className="ws-flip">
-          <FlipCard config={config} view={view} loading={loadingCat === catKey} basisLabel={flipBasisLabel} />
-          {view?.notice ? (
-            <p className="notice-line" role="status">
-              {view.notice}
+            <div className="cat-tabs" role="tablist" aria-label="카테고리 선택">
+              {tabs.map((tab) => {
+                const active = tab.key === catKey;
+                const iconGlyph = (bundles[tab.key] ?? bundle).config.glyph;
+                return mode === 'home' ? (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    className={`cat-tab ${active ? 'active' : ''}`}
+                    onClick={() => switchCategory(tab.key)}
+                  >
+                    <CategoryIcon glyph={iconGlyph} size={16} />
+                    <span>{tab.tabLabel}</span>
+                  </button>
+                ) : (
+                  <Link
+                    key={tab.key}
+                    role="tab"
+                    aria-selected={active}
+                    className={`cat-tab ${active ? 'active' : ''}`}
+                    href={`/c/${tab.key}`}
+                  >
+                    <CategoryIcon glyph={iconGlyph} size={16} />
+                    <span>{tab.tabLabel}</span>
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="hero-model-line">
+              <button
+                type="button"
+                className="hero-model-pick"
+                onClick={() => {
+                  const el = document.getElementById('models');
+                  el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+              >
+                {selectedQuote.model.name} <span aria-hidden="true">↓</span>
+              </button>
+              <span className="hero-model-basis">
+                {usageLabelFull} {formatInt(usage)}
+                {unit} 기준
+              </span>
+            </div>
+
+            <p className="hero-figure">
+              <span className="hero-figure-value">{selectedQuote.valid ? formatWon(selectedQuote.total) : '—'}</span>
+              <span className="hero-figure-note">
+                {selectedQuote.valid ? `본체의 ${selectedQuote.ratio.toFixed(1)}배` : '가격 확인 필요'}
+                {heroRankNote ? ` · ${heroRankNote}` : ''}
+              </span>
             </p>
-          ) : null}
-          {viewLoadFailed ? (
-            <div className="empty-state" role="alert">
-              <p>
-                <strong>GenRank 순위 데이터를 불러오지 못했습니다.</strong>
-              </p>
-              <p>
-                응답이 없거나 8초 안에 오지 않아 GenRank 부분만 표시하지 못했습니다. 가격·소모품 3년 계산과 영수증은 그대로
-                사용할 수 있습니다. 잠시 후 다시 시도해 보세요.
-              </p>
-              <button type="button" className="btn-paper btn-sm" onClick={retryView}>
-                다시 시도
+
+            <div className="hero-actions">
+              <button
+                type="button"
+                className={`btn-primary ${shelfEntry ? 'is-saved' : ''}`}
+                onClick={handleSaveShelf}
+                aria-pressed={Boolean(shelfEntry)}
+              >
+                {shelfEntry ? '내 선반에 담김 ✓' : '내 선반에 담기'}
+              </button>
+              <button type="button" className="btn-outline" onClick={handleIcs}>
+                {icsDone ? '.ics 받음 ✓' : '.ics 교체 알림'}
               </button>
             </div>
-          ) : loadingCat === catKey ? (
-            <div className="notice-line" role="status" aria-live="polite" aria-busy="true">
-              <span>GenRank 순위를 불러오는 중… (보통 1~2초, 최대 8초 후 스냅샷·오류 안내로 전환)</span>
-              <div className="gap-skeleton" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </div>
-              {slowCat === catKey ? (
-                <p className="slow-hint">
-                  응답이 평소보다 느립니다. 8초가 지나면 가격·영수증은 그대로 두고 GenRank 부분만 다시 시도 안내로 바뀝니다.
-                </p>
+
+            <p className="hero-links">
+              {purchaseLink ? (
+                <a href={purchaseLink.url} target="_blank" rel="noopener noreferrer">
+                  {purchaseLink.linkLabel} <span aria-hidden="true">↗</span>
+                </a>
               ) : null}
-            </div>
-          ) : null}
-          {view ? (
-            <p className="freshness-line" role="note">
-              <span className={`fresh-dot ${view.rankingsSource === 'api' ? 'is-api' : 'is-snap'}`} aria-hidden="true" />
-              {view.rankingsSource === 'api' ? 'GenRank API v2 응답' : 'GenRank 공개 페이지 스냅샷'} · 측정 주 {view.weekLabel} · v
-              {view.methodologyVersion}
-              {view.fetchedAt ? ` · API 캐시 갱신 ${formatKstDateTime(view.fetchedAt)}` : ` · 스냅샷 확인 ${view.capturedAt}`}
-              {view.nextRefreshAt ? ` · 다음 갱신 예정 ${formatKstTime(view.nextRefreshAt)} KST` : ''} · 1시간(3600초) 캐시 후
-              자동 갱신
+              <button type="button" className="btn-linklike" onClick={openShare}>
+                영수증 공유
+              </button>
+              {mode === 'home' ? (
+                <Link href={`/c/${catKey}`}>카테고리 상세 →</Link>
+              ) : (
+                <a href="#genrank">GenRank 순위·질문 ↓</a>
+              )}
             </p>
-          ) : null}
-        </div>
 
-        <div className="ws-controls">
-          <section className="panel usage-panel" aria-labelledby="usage-title">
-            <div className="panel-head">
-              <h2 className="panel-title" id="usage-title">
-                사용량 가정
-              </h2>
-              <span className="panel-tag">
-                {category.usageLabel} · {horizonYears}년 기준
-              </span>
-            </div>
+            {receiptNotice ? (
+              <p className="notice-line hero-notice" role="status">
+                {receiptNotice}
+              </p>
+            ) : null}
 
-            <div className="usage-readout">
-              <span className="usage-value">
-                {formatInt(usage)}
-                <small>{unit}</small>
-              </span>
-              <span className="usage-per">
-                {/(하루|월|년|연간|매일|일평균)/.test(category.usageLabel)
-                  ? category.usageLabel
-                  : `${periodLabel(period)} ${category.usageLabel}`}
-              </span>
-              {usageBasisBadge ? <span className="usage-basis-badge">{usageBasisBadge}</span> : null}
-            </div>
+            {shelfEntry && shelfStatus ? (
+              <p className="hero-shelf-status">
+                선반 저장됨 · 오늘 누적 {formatWon(shelfStatus.spentToDate)} · 다음 교체 D-
+                {formatInt(shelfStatus.nextReplacementInDays)} ({shelfStatus.nextReplacementDate}) ·{' '}
+                <Link href="/#shelf">내 선반 보기 →</Link>
+              </p>
+            ) : null}
 
-            <input
-              type="range"
-              className="slider"
-              min={category.usageMin}
-              max={category.usageMax}
-              step={step}
-              value={usage}
-              style={{ '--fill': `${((usage - category.usageMin) / Math.max(1, category.usageMax - category.usageMin)) * 100}%` } as CSSProperties}
-              aria-label={`${category.usageLabel} (${unit})`}
-              onChange={(event) => setUsage(Number(event.target.value))}
+            {view?.notice ? (
+              <p className="notice-line" role="status">
+                {view.notice}
+              </p>
+            ) : null}
+
+            {viewLoadFailed ? (
+              <div className="hero-status is-error" role="alert">
+                <p>GenRank 순위 데이터를 불러오지 못했습니다. 가격·3년 영수증 계산은 그대로 사용할 수 있습니다.</p>
+                <button type="button" className="btn-text" onClick={retryView}>
+                  다시 시도
+                </button>
+              </div>
+            ) : loadingCat === catKey ? (
+              <div className="hero-status" role="status" aria-live="polite" aria-busy="true">
+                <p>GenRank 순위를 불러오는 중… (보통 1~2초, 최대 8초 후 스냅샷·오류 안내로 전환)</p>
+                <div className="gap-skeleton" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+                {slowCat === catKey ? (
+                  <p className="slow-hint">
+                    응답이 평소보다 느립니다. 8초가 지나면 가격·영수증은 그대로 두고 GenRank 부분만 다시 시도 안내로 바뀝니다.
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="hero-right" id="receipt" aria-label="3년 영수증">
+            <ReceiptPaper
+              config={config}
+              category={category}
+              quote={selectedQuote}
+              usage={usage}
+              issuedOn={issuedOn}
+              placeholder={datasetPlaceholder}
+              genrank={selectedRankLabel ? { label: selectedRankLabel } : null}
+              position={receiptPosition}
+              gapMetrics={receiptGapMetrics}
             />
-            <div className="slider-ends" aria-hidden="true">
-              <span>
-                {formatInt(category.usageMin)}
-                {unit}
-              </span>
-              <span>
-                {formatInt(category.usageMax)}
-                {unit}
-              </span>
-            </div>
 
-            <div className="presets" role="group" aria-label="사용량 빠른 선택">
-              {presets.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={`preset ${value === usage ? 'active' : ''}`}
-                  aria-pressed={value === usage}
-                  onClick={() => setUsage(value)}
-                >
-                  {formatInt(value)}
+            <div className="hero-usage">
+              <div className="hero-usage-head">
+                <label className="hero-usage-label" htmlFor="usage-slider">
+                  {category.usageLabel} <span>— 움직이면 3년 총액이 다시 찍힙니다</span>
+                </label>
+                <span className="hero-usage-value">
+                  {formatInt(usage)}
                   {unit}
-                </button>
-              ))}
-            </div>
-
-            {category.note ? <p className="panel-note">{category.note}</p> : null}
-
-            {config.fairnessNote ? <p className="fairness-note">{config.fairnessNote}</p> : null}
-
-            {docOnlyAvailable && config.docOnlyLabel ? (
-              <div className="doc-only-row">
-                <button
-                  type="button"
-                  className={`doc-only-toggle ${docOnlyActive ? 'active' : ''}`}
-                  aria-pressed={docOnlyActive}
-                  onClick={toggleDocOnly}
-                >
-                  {config.docOnlyLabel}
-                </button>
-                <span className="doc-only-hint">
-                  {docOnlyActive
-                    ? `포토프린터 제외 · ${docOnlyValid.length}종 비교 중${docOnlyCheapest ? ` · 최저 ${formatWon(docOnlyCheapest.total)} (${docOnlyCheapest.model.name})` : ''}`
-                    : `포토프린터 제외 · ${docOnlyValid.length}종만 비교`}
                 </span>
               </div>
-            ) : null}
-          </section>
-
-          <section className="panel model-panel" aria-labelledby="model-title">
-            <div className="panel-head">
-              <h2 className="panel-title" id="model-title">
-                비교할 모델
-              </h2>
-              <span className="panel-tag">
-                {docOnlyActive ? '문서용 ' : ''}
-                {validCount}개 계산 가능 · {formatInt(usage)}
-                {unit} 가정
-              </span>
-            </div>
-
-            <div className="model-search">
               <input
-                type="search"
-                className="model-search-input"
-                value={searchQuery[catKey] ?? ''}
-                onChange={(event) => setSearchQuery((prev) => ({ ...prev, [catKey]: event.target.value }))}
-                placeholder="모델 이름·브랜드 검색 (예: 엡손, 캡슐)"
-                aria-label="모델 검색"
+                id="usage-slider"
+                type="range"
+                className="slider"
+                min={category.usageMin}
+                max={category.usageMax}
+                step={step}
+                value={usage}
+                style={
+                  {
+                    '--fill': `${((usage - category.usageMin) / Math.max(1, category.usageMax - category.usageMin)) * 100}%`,
+                  } as CSSProperties
+                }
+                aria-label={`${category.usageLabel} (${unit})`}
+                aria-valuetext={`${formatInt(usage)}${unit}`}
+                onChange={(event) => setUsage(Number(event.target.value))}
               />
-              {searchTerm ? (
-                <button
-                  type="button"
-                  className="btn-linklike"
-                  onClick={() => setSearchQuery((prev) => ({ ...prev, [catKey]: '' }))}
-                >
-                  검색 지우기
-                </button>
-              ) : null}
+              <div className="slider-ends" aria-hidden="true">
+                <span>
+                  {formatInt(category.usageMin)}
+                  {unit}
+                </span>
+                <span>
+                  {formatInt(category.usageMax)}
+                  {unit}
+                </span>
+              </div>
             </div>
 
-            {listedQuotes.length === 0 ? (
-              <div className="empty-state model-empty" role="status">
-                <p>
-                  <strong>‘{searchTerm}’와(과) 일치하는 모델이 없습니다.</strong>
-                </p>
-                <p>
-                  {docOnlyActive
-                    ? '문서용 잉크탱크·레이저만 보기 필터가 켜져 있습니다. 필터를 끄거나 다른 검색어를 입력해 보세요.'
-                    : '다른 검색어를 입력하거나 검색을 지워 보세요.'}
-                </p>
-                <button
-                  type="button"
-                  className="btn-paper btn-sm"
-                  onClick={() => setSearchQuery((prev) => ({ ...prev, [catKey]: '' }))}
-                >
-                  검색 지우기
-                </button>
+            <p className="hero-caption">
+              {datasetPlaceholder
+                ? '현재 가격은 예시(검증 대기) 값입니다.'
+                : `가격 수집일 ${issuedOn} · ${PRICE_BASIS_LABEL}, 쿠폰·할인 제외.`}
+            </p>
+
+            {shelfEntry ? (
+              <div className="hero-shelf-mini">
+                <label className="hero-shelf-date">
+                  구매일
+                  <input
+                    type="date"
+                    value={shelfEntry.purchaseDate}
+                    max={localToday}
+                    onChange={(event) => updateShelfPurchaseDate(event.target.value)}
+                    aria-label="선반 구매일 변경"
+                  />
+                </label>
               </div>
             ) : null}
+          </div>
+        </div>
+      </section>
 
-            <div className="model-list" role="radiogroup" aria-labelledby="model-title" hidden={listedQuotes.length === 0}>
-              {listedQuotes.map((q) => {
-                const selected = q.model.id === selectedQuote.model.id;
-                const matchedSlug = matches[q.model.id];
-                const rankRow = matchedSlug ? rankBySlug.get(matchedSlug) : undefined;
-                const rankNote = rankRow ? rankEntityNote(rankRow.name, q.model.genrankName ?? q.model.name) : null;
-                const delta = cheapest && q.valid ? q.total - cheapest.total : null;
-                const isCheapest = Boolean(q.valid && cheapest && q.model.id === cheapest.model.id);
-                const gapRow = gapByModel.get(q.model.id);
-                return (
+      {children}
+
+      <section className="section models-section" id="models" aria-labelledby="models-title">
+        <div className="section-head">
+          <h2 className="section-title" id="models-title">
+            {category.label} — 전체 모델 3년 영수증
+          </h2>
+          <p className="section-lede">
+            행을 누르면 위 영수증이 그 모델로 바뀝니다. {validCount}개 계산 가능 · {formatInt(usage)}
+            {unit} 가정. 가정을 바꾸면 순위가 달라질 수 있습니다.
+          </p>
+        </div>
+
+        <div className="model-tools">
+          <input
+            type="search"
+            className="model-search-input"
+            value={searchQuery[catKey] ?? ''}
+            onChange={(event) => setSearchQuery((prev) => ({ ...prev, [catKey]: event.target.value }))}
+            placeholder="모델 이름·브랜드 검색 (예: 엡손, 캡슐)"
+            aria-label="모델 검색"
+          />
+          {searchTerm ? (
+            <button
+              type="button"
+              className="btn-linklike"
+              onClick={() => setSearchQuery((prev) => ({ ...prev, [catKey]: '' }))}
+            >
+              검색 지우기
+            </button>
+          ) : null}
+          {docOnlyAvailable && config.docOnlyLabel ? (
+            <button
+              type="button"
+              className={`doc-only-toggle ${docOnlyActive ? 'active' : ''}`}
+              aria-pressed={docOnlyActive}
+              onClick={toggleDocOnly}
+            >
+              {config.docOnlyLabel}
+            </button>
+          ) : null}
+        </div>
+
+        {config.fairnessNote ? <p className="fairness-note">{config.fairnessNote}</p> : null}
+        {category.note ? <p className="panel-note">{category.note}</p> : null}
+
+        {listedQuotes.length === 0 ? (
+          <div className="empty-state model-empty" role="status">
+            <p>
+              <strong>‘{searchTerm}’와(과) 일치하는 모델이 없습니다.</strong>
+            </p>
+            <p>
+              {docOnlyActive
+                ? '문서용 잉크탱크·레이저만 보기 필터가 켜져 있습니다. 필터를 끄거나 다른 검색어를 입력해 보세요.'
+                : '다른 검색어를 입력하거나 검색을 지워 보세요.'}
+            </p>
+            <button
+              type="button"
+              className="btn-text"
+              onClick={() => setSearchQuery((prev) => ({ ...prev, [catKey]: '' }))}
+            >
+              검색 지우기
+            </button>
+          </div>
+        ) : (
+          <ol className="model-list" role="radiogroup" aria-labelledby="models-title">
+            {listedQuotes.map((q) => {
+              const selected = q.model.id === selectedQuote.model.id;
+              const matchedSlug = matches[q.model.id];
+              const rankRow = matchedSlug ? rankBySlug.get(matchedSlug) : undefined;
+              const rankNote = rankRow ? rankEntityNote(rankRow.name, q.model.genrankName ?? q.model.name) : null;
+              const delta = cheapest && q.valid ? q.total - cheapest.total : null;
+              const isCheapest = Boolean(q.valid && cheapest && q.model.id === cheapest.model.id);
+              const gapRow = gapByModel.get(q.model.id);
+              const rankNo = q.valid ? visibleValid.findIndex((v) => v.model.id === q.model.id) + 1 : 0;
+              return (
+                <li key={q.model.id} className="model-li">
                   <button
-                    key={q.model.id}
                     type="button"
                     role="radio"
                     aria-checked={selected}
@@ -670,16 +741,16 @@ export function ReceiptCalculator({
                     onClick={() => setModel(q.model.id)}
                     disabled={!q.valid}
                   >
-                    <span className="model-radio" aria-hidden="true" />
+                    <span className="model-rank" aria-hidden="true">
+                      {rankNo > 0 ? rankNo : '—'}
+                    </span>
                     <span className="model-main">
                       <span className="model-name">
                         {q.model.name}
                         {q.model.verified === false ? <em className="tag-demo">가격 미확인</em> : null}
                       </span>
                       <span className="model-meta">
-                        {q.model.type ?? q.model.brand}
-                        {' · '}
-                        본체 {formatWon(q.bodyPrice)}
+                        {q.model.type ?? q.model.brand} · 본체 {formatWon(q.bodyPrice)}
                         {view
                           ? rankRow
                             ? ` · GenRank ${rankRow.rank}위${rankNote ? `(${rankNote})` : ''}`
@@ -688,7 +759,7 @@ export function ReceiptCalculator({
                               : ''
                           : ''}
                         {gapRow && gapRow.matched
-                          ? ` · 유지비 ${gapRow.costRank}위 · 괴리 ${formatGapSigned(gapRow.gap)}`
+                          ? ` · AI ${gapRow.genrankRank}위 → 유지비 ${gapRow.costRank}위`
                           : gapRow
                             ? ` · 유지비 ${gapRow.costRank}위`
                             : ''}
@@ -706,132 +777,65 @@ export function ReceiptCalculator({
                       </span>
                     </span>
                   </button>
-                );
-              })}
-            </div>
-            {selectedQuote.model.note ? (
-              <div className="model-current-note">
-                <strong>안내</strong>
-                <div>
-                  <LinkifiedText text={selectedQuote.model.note} />
-                  {selectedQuote.model.collectionNote ? (
-                    <details className="inline-collection">
-                      <summary>수집 기준 상세</summary>
-                      <span>{selectedQuote.model.collectionNote}</span>
-                    </details>
-                  ) : null}
-                </div>
-              </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+
+        {selectedQuote.model.note ? (
+          <p className="model-note">
+            <strong>안내</strong> <LinkifiedText text={selectedQuote.model.note} />
+            {selectedQuote.model.collectionNote ? (
+              <details className="inline-collection">
+                <summary>수집 기준 상세</summary>
+                <span>{selectedQuote.model.collectionNote}</span>
+              </details>
             ) : null}
-            <p className="panel-note">
-              모든 모델을 같은 사용량 가정으로 계산합니다. 가정을 바꾸면 3년 총액 순위가 바뀔 수 있습니다.
-            </p>
-          </section>
+          </p>
+        ) : null}
+      </section>
 
-          <BepPanel
-            config={config}
-            category={category}
-            usage={usage}
-            period={period}
-            quotes={visibleQuotes}
-            horizonYears={horizonYears}
-            todayIso={todayIso}
-            docOnlyActive={docOnlyActive}
-          />
-        </div>
-
-        <aside className="ws-receipt" id="receipt" aria-label="3년 영수증">
-          <div className="receipt-stage">
-            <ReceiptPaper
-              config={config}
-              category={category}
-              quote={selectedQuote}
-              usage={usage}
-              issuedOn={issuedOn}
-              placeholder={datasetPlaceholder}
-              genrank={selectedRankLabel ? { label: selectedRankLabel } : null}
-              position={receiptPosition}
-              gapMetrics={receiptGapMetrics}
-            />
-          </div>
-
-          <div className="receipt-actions">
-            <button type="button" className="btn-share" onClick={openShare}>
-              이 영수증 공유하기
-            </button>
-            <div className="receipt-action-row">
-              <button
-                type="button"
-                className={`btn-shelf ${shelfEntry ? 'is-saved' : ''}`}
-                onClick={handleSaveShelf}
-                aria-pressed={Boolean(shelfEntry)}
-              >
-                {shelfEntry ? '내 선반에 저장됨 ✓' : '내 선반에 저장'}
-              </button>
-              <button type="button" className="btn-paper btn-sm" onClick={handleIcs}>
-                교체 알림 .ics
-              </button>
-              {purchaseLink ? (
-                <a className="btn-paper btn-sm btn-official" href={purchaseLink.url} target="_blank" rel="noopener noreferrer">
-                  {purchaseLink.linkLabel} <span aria-hidden="true">↗</span>
-                </a>
-              ) : null}
-            </div>
-            {shelfEntry ? (
-              <div className="shelf-mini" role="status">
-                <label className="shelf-mini-date">
-                  구매일
-                  <input
-                    type="date"
-                    value={shelfEntry.purchaseDate}
-                    max={localToday}
-                    onChange={(event) => updateShelfPurchaseDate(event.target.value)}
-                    aria-label="선반 구매일 변경"
-                  />
-                </label>
-                {shelfStatus ? (
-                  <span className="shelf-mini-stats">
-                    오늘 누적 {formatWon(shelfStatus.spentToDate)} · 다음 교체 D-{formatInt(shelfStatus.nextReplacementInDays)} (
-                    {shelfStatus.nextReplacementDate})
-                  </span>
-                ) : null}
-                <Link href="/#shelf" className="shelf-mini-link">
-                  내 선반에서 보기 →
-                </Link>
-              </div>
-            ) : null}
-            {receiptNotice ? (
-              <p className="notice-line" role="status">
-                {receiptNotice}
+      <section className="section folds" id="details" aria-label="자세히 보기">
+        <details className="fold" id="crosscheck">
+          <summary>GenRank 종합 1위 vs 유지비 질문 1위 — 질문을 바꾸면 1위가 달라진다</summary>
+          <div className="fold-body">
+            <FlipCard config={config} view={view} loading={loadingCat === catKey} basisLabel={`${periodLabel(period)} ${formatInt(category.defaultUsage)}${unit} 기준`} />
+            {view ? (
+              <p className="freshness-line">
+                {view.rankingsSource === 'api' ? 'GenRank API v2 응답' : 'GenRank 공개 페이지 스냅샷'} · 측정 주 {view.weekLabel} ·
+                v{view.methodologyVersion}
+                {view.fetchedAt ? ` · API 캐시 갱신 ${formatKstDateTime(view.fetchedAt)}` : ` · 스냅샷 확인 ${view.capturedAt}`}
+                {view.nextRefreshAt ? ` · 다음 갱신 예정 ${formatKstTime(view.nextRefreshAt)} KST` : ''} · 1시간(3600초) 캐시 후 자동 갱신
               </p>
             ) : null}
-            {mode === 'home' ? (
-              <Link className="btn-link" href={`/c/${catKey}`}>
-                카테고리 상세 · 전체 모델 비교 →
-              </Link>
-            ) : (
-              <a className="btn-link" href="#genrank">
-                GenRank 순위·질문 자세히 ↓
-              </a>
-            )}
           </div>
-          <p className="receipt-caption">
-            {datasetPlaceholder
-              ? '현재 가격은 예시(검증 대기) 값입니다. 공식 판매처 실측 데이터가 반영되면 자동으로 바뀝니다.'
-              : `가격 수집일 ${issuedOn} · ${PRICE_BASIS_LABEL}, 쿠폰·할인 제외.`}
-          </p>
-          <p className={`receipt-default-note${emphasizesDefaultNote ? ' is-emphasis' : ''}`}>
-            {emphasizesDefaultNote ? <span className="receipt-default-flag">역전 카드 좌/우 모델과 다름</span> : null}
-            영수증 기본 선택은 본체 대비 3년 총액 배수가 가장 큰 모델입니다.
-          </p>
-        </aside>
+        </details>
 
-        <div className="ws-sources">
-          <details className="sources-panel">
-            <summary>
-              <span>가격 출처 · 계산 가정 자세히 보기</span>
-              <span className="sources-count">{quotesInfo.quotes.length}개 모델</span>
-            </summary>
+        <details className="fold" id="bep">
+          <summary>손익분기 역전일 (BEP) — 싼 본체 vs 비싼 본체</summary>
+          <div className="fold-body">
+            <BepPanel
+              config={config}
+              category={category}
+              usage={usage}
+              period={period}
+              quotes={visibleQuotes}
+              horizonYears={horizonYears}
+              todayIso={todayIso}
+              docOnlyActive={docOnlyActive}
+            />
+          </div>
+        </details>
+
+        <details className="fold" id="sources">
+          <summary>
+            가격 출처 · 계산 가정 <span className="fold-count">{quotesInfo.quotes.length}개 모델</span>
+          </summary>
+          <div className="fold-body sources-body">
+            {datasetPlaceholder ? (
+              <p className="panel-note">현재 가격은 예시(검증 대기) 값입니다. 공식 판매처 실측 데이터가 반영되면 자동으로 바뀝니다.</p>
+            ) : null}
             <ul className="source-list">
               {quotesInfo.quotes.map((q) => {
                 const m = q.model;
@@ -903,35 +907,9 @@ export function ReceiptCalculator({
                 {PRICE_BASIS_LABEL}이며 쿠폰·카드 할인·배송비는 제외했습니다. 실제 구매가와 사용 습관에 따라 달라집니다.
               </p>
             </div>
-          </details>
-        </div>
-
-        <div className="mobile-bar" role="region" aria-label="빠른 실행">
-          <div className="mobile-bar-figures">
-            <span className="mobile-bar-label">3년 총액</span>
-            <span className="mobile-bar-total">{selectedQuote.valid ? formatWon(selectedQuote.total) : '—'}</span>
-            <span className="mobile-bar-ratio">
-              {selectedQuote.valid ? `본체의 ${selectedQuote.ratio.toFixed(1)}배` : ''}
-            </span>
-            {shelfEntry && shelfStatus ? (
-              <span className="mobile-bar-shelf">
-                선반 · 누적 {formatWon(shelfStatus.spentToDate)} · D-{formatInt(shelfStatus.nextReplacementInDays)}
-              </span>
-            ) : null}
           </div>
-          <div className="mobile-bar-actions">
-            <button type="button" className={`mobile-bar-btn ${shelfEntry ? 'is-saved' : ''}`} onClick={handleSaveShelf}>
-              {shelfEntry ? '선반 저장됨 ✓' : '선반 저장'}
-            </button>
-            <button type="button" className="mobile-bar-btn" onClick={handleIcs}>
-              교체 알림 .ics
-            </button>
-            <button type="button" className="mobile-bar-share" onClick={openShare}>
-              공유
-            </button>
-          </div>
-        </div>
-      </div>
+        </details>
+      </section>
 
       <ShareModal
         open={shareOpen}

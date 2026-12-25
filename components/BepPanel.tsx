@@ -77,7 +77,7 @@ export function BepPanel({
     <section className="panel bep-panel" id="bep" aria-labelledby="bep-title">
       <div className="panel-head">
         <h2 className="panel-title" id="bep-title">
-          손익분기 역전일 (BEP) · 싼 본체 vs 비싼 본체
+          역전 시점 계산
         </h2>
         <span className="panel-tag">
           {periodLabel(period)} {formatInt(usage)}
@@ -132,32 +132,32 @@ export function BepPanel({
                     : `${result.cheap.modelName}과 ${result.expensive.modelName}의 연속 누적 총액은 3년 안에 역전되지 않습니다.`
                 }
               >
-                <line x1={PAD.left} y1={chart.y(chart.yMin)} x2={W - PAD.right} y2={chart.y(chart.yMin)} stroke="#b8a98c" strokeWidth="1" />
-                <line x1={PAD.left} y1={PAD.top} x2={PAD.left} y2={chart.y(chart.yMin)} stroke="#b8a98c" strokeWidth="1" />
+                <line x1={PAD.left} y1={chart.y(chart.yMin)} x2={W - PAD.right} y2={chart.y(chart.yMin)} stroke="#bdbdbd" strokeWidth="1" />
+                <line x1={PAD.left} y1={PAD.top} x2={PAD.left} y2={chart.y(chart.yMin)} stroke="#bdbdbd" strokeWidth="1" />
                 <line
                   x1={chart.x(chart.horizon)}
                   y1={PAD.top}
                   x2={chart.x(chart.horizon)}
                   y2={chart.y(chart.yMin)}
-                  stroke="#b8a98c"
+                  stroke="#bdbdbd"
                   strokeDasharray="2 3"
                   strokeWidth="1"
                 />
-                <text x={chart.x(chart.horizon)} y={H - 6} textAnchor="end" fontSize="9" fill="#665f51">
+                <text x={chart.x(chart.horizon)} y={H - 6} textAnchor="end" fontSize="9" fill="#8a8a8a">
                   3년({formatInt(chart.horizon)}일)
                 </text>
-                <text x={PAD.left} y={H - 6} textAnchor="start" fontSize="9" fill="#665f51">
+                <text x={PAD.left} y={H - 6} textAnchor="start" fontSize="9" fill="#8a8a8a">
                   0일
                 </text>
-                <text x={PAD.left - 4} y={PAD.top + 8} textAnchor="end" fontSize="9" fill="#665f51">
+                <text x={PAD.left - 4} y={PAD.top + 8} textAnchor="end" fontSize="9" fill="#8a8a8a">
                   {formatInt(Math.round(chart.yMax / 10000))}만
                 </text>
-                <text x={PAD.left - 4} y={chart.y(chart.yMin) - 2} textAnchor="end" fontSize="9" fill="#665f51">
+                <text x={PAD.left - 4} y={chart.y(chart.yMin) - 2} textAnchor="end" fontSize="9" fill="#8a8a8a">
                   {formatInt(Math.round(chart.yMin / 10000))}만
                 </text>
 
-                <path d={polarLine(chart.cheap, chart.x, chart.y)} fill="none" stroke="#bc3a29" strokeWidth="2" />
-                <path d={polarLine(chart.expensive, chart.x, chart.y)} fill="none" stroke="#1e4a39" strokeWidth="2" />
+                <path d={polarLine(chart.cheap, chart.x, chart.y)} fill="none" stroke="#c83226" strokeWidth="2" />
+                <path d={polarLine(chart.expensive, chart.x, chart.y)} fill="none" stroke="#111111" strokeWidth="2" />
 
                 {result.status === 'cross' && result.crossDay !== null ? (
                   <>
@@ -166,7 +166,7 @@ export function BepPanel({
                       y1={PAD.top}
                       x2={chart.x(result.crossDay)}
                       y2={chart.y(chart.yMin)}
-                      stroke="#1b1915"
+                      stroke="#111111"
                       strokeDasharray="3 3"
                       strokeWidth="1"
                     />
@@ -174,7 +174,7 @@ export function BepPanel({
                       cx={chart.x(result.crossDay)}
                       cy={chart.y(result.cheap.atDay(result.crossDay))}
                       r="3.5"
-                      fill="#1b1915"
+                      fill="#111111"
                     />
                     <text
                       x={Math.min(chart.x(result.crossDay), W - PAD.right - 24)}
@@ -182,7 +182,7 @@ export function BepPanel({
                       textAnchor="middle"
                       fontSize="10"
                       fontWeight="700"
-                      fill="#1b1915"
+                      fill="#111111"
                     >
                       D+{formatInt(result.crossDay)}
                     </text>

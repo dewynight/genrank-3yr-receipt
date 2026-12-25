@@ -60,7 +60,7 @@ function DashLine({
   count = 44,
   width = 4,
   gap = 4,
-  color = '#1b1915',
+  color = '#111111',
   opacity = 0.55,
 }: {
   count?: number;
@@ -147,7 +147,7 @@ function ReceiptCard({ state, fonts }: { state: OgReceiptState; fonts: OgFont[] 
   const { config, category, quote, usage, flipped, placeholder } = state;
   const { model } = quote;
   const unit = category.usageUnit ?? '';
-  const stampColor = quote.ratio >= 1.5 ? '#bc3a29' : '#1e4a39';
+  const stampColor = quote.ratio >= 1.5 ? '#c83226' : '#111111';
   const flipFont = Math.max(state.overallTopName.length, state.valueTopName.length) > 16 ? 20 : 24;
   const totalLen = quote.valid ? String(quote.total).length : 0;
   const totalFont = totalLen >= 9 ? 34 : totalLen >= 8 ? 38 : 42;
@@ -159,8 +159,8 @@ function ReceiptCard({ state, fonts }: { state: OgReceiptState; fonts: OgFont[] 
         height: '100%',
         display: 'flex',
         flexDirection: 'row',
-        background: '#f1e9d8',
-        color: '#1b1915',
+        background: '#ffffff',
+        color: '#111111',
         padding: '32px 42px',
         fontFamily: 'Sans',
       }}
@@ -172,7 +172,7 @@ function ReceiptCard({ state, fonts }: { state: OgReceiptState; fonts: OgFont[] 
           height: 566,
           display: 'flex',
           flexDirection: 'column',
-          background: '#fbf8ef',
+          background: '#ffffff',
           padding: '22px 24px 0',
           boxShadow: '0 20px 38px rgba(56,41,14,0.28)',
           position: 'relative',
@@ -181,7 +181,7 @@ function ReceiptCard({ state, fonts }: { state: OgReceiptState; fonts: OgFont[] 
       >
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <div style={{ fontFamily: 'Serif', fontSize: 29, letterSpacing: 2.5, lineHeight: 1.15 }}>3년 진짜 영수증</div>
-          <div style={{ fontSize: 10, fontFamily: 'Mono', letterSpacing: 3, color: '#665f51', marginTop: 4 }}>
+          <div style={{ fontSize: 10, fontFamily: 'Mono', letterSpacing: 3, color: '#666666', marginTop: 4 }}>
             GENRANK.COM · 3-YEAR RECEIPT
           </div>
         </div>
@@ -192,7 +192,7 @@ function ReceiptCard({ state, fonts }: { state: OgReceiptState; fonts: OgFont[] 
             justifyContent: 'space-between',
             fontFamily: 'Mono',
             fontSize: 11,
-            color: '#665f51',
+            color: '#666666',
             marginTop: 8,
           }}
         >
@@ -224,15 +224,15 @@ function ReceiptCard({ state, fonts }: { state: OgReceiptState; fonts: OgFont[] 
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
           <div style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
-            <div style={{ width: 54, fontFamily: 'Mono', fontSize: 10, color: '#665f51' }}>카테고리</div>
+            <div style={{ width: 54, fontFamily: 'Mono', fontSize: 10, color: '#666666' }}>카테고리</div>
             <div style={{ fontSize: 14 }}>{config.fullLabel}</div>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
-            <div style={{ width: 54, fontFamily: 'Mono', fontSize: 10, color: '#665f51' }}>모델</div>
+            <div style={{ width: 54, fontFamily: 'Mono', fontSize: 10, color: '#666666' }}>모델</div>
             <div style={{ fontSize: 15, fontWeight: 700 }}>{clean(model.name, 30, '—')}</div>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
-            <div style={{ width: 54, fontFamily: 'Mono', fontSize: 10, color: '#665f51' }}>가정</div>
+            <div style={{ width: 54, fontFamily: 'Mono', fontSize: 10, color: '#666666' }}>가정</div>
             <div style={{ fontSize: 13 }}>
               {`${category.usagePeriod === 'day' ? '하루' : category.usagePeriod === 'month' ? '월' : '연'} ${formatInt(usage)}${unit} · ${HORIZON_YEARS}년`}
             </div>
@@ -242,7 +242,7 @@ function ReceiptCard({ state, fonts }: { state: OgReceiptState; fonts: OgFont[] 
         <DashLine count={44} />
 
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ fontFamily: 'Mono', fontSize: 10, color: '#665f51', letterSpacing: 1.5 }}>본체</div>
+          <div style={{ fontFamily: 'Mono', fontSize: 10, color: '#666666', letterSpacing: 1.5 }}>본체</div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 3 }}>
             <div style={{ fontSize: 14, flex: 1, overflow: 'hidden', whiteSpace: 'nowrap' }}>{clean(model.name, 22, '—')}</div>
             <div style={{ fontFamily: 'Mono', fontWeight: 700, fontSize: 16 }}>{quote.valid ? formatWon(quote.bodyPrice) : '—'}</div>
@@ -252,12 +252,12 @@ function ReceiptCard({ state, fonts }: { state: OgReceiptState; fonts: OgFont[] 
         <DashLine count={44} />
 
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ fontFamily: 'Mono', fontSize: 10, color: '#665f51', letterSpacing: 1.5 }}>{`소모품 · ${HORIZON_YEARS}년`}</div>
+          <div style={{ fontFamily: 'Mono', fontSize: 10, color: '#666666', letterSpacing: 1.5 }}>{`소모품 · ${HORIZON_YEARS}년`}</div>
           <div style={{ fontSize: 13, marginTop: 3, lineHeight: 1.3, wordBreak: 'keep-all' }}>
             {clean(model.consumableName, 60, '소모품')}
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 3, gap: 8 }}>
-            <div style={{ fontFamily: 'Mono', fontSize: 10.5, color: '#665f51', flex: 1 }}>
+            <div style={{ fontFamily: 'Mono', fontSize: 10.5, color: '#666666', flex: 1 }}>
               {quote.valid
                 ? `1회 ${formatWon(model.consumablePrice)} · ${formatInt(model.consumableYield)}${model.consumableUnit ?? unit}당 · ${HORIZON_YEARS}년 ${formatInt(quote.totalUnits)}회`
                 : '가격 데이터 확인 필요'}
@@ -268,10 +268,10 @@ function ReceiptCard({ state, fonts }: { state: OgReceiptState; fonts: OgFont[] 
           </div>
         </div>
 
-        <div style={{ height: 4, borderTop: '2px solid #1b1915', borderBottom: '1px solid #1b1915', margin: '11px 0' }} />
+        <div style={{ height: 4, borderTop: '2px solid #111111', borderBottom: '1px solid #111111', margin: '11px 0' }} />
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <div style={{ fontFamily: 'Mono', fontSize: 10.5, color: '#665f51', letterSpacing: 2 }}>3년 총액</div>
+          <div style={{ fontFamily: 'Mono', fontSize: 10.5, color: '#666666', letterSpacing: 2 }}>3년 총액</div>
           <div style={{ display: 'flex', alignItems: 'baseline', marginTop: 2 }}>
             <div style={{ fontFamily: 'Mono', fontWeight: 700, fontSize: totalFont, letterSpacing: -1 }}>
               {quote.valid ? formatInt(quote.total) : '—'}
@@ -298,7 +298,7 @@ function ReceiptCard({ state, fonts }: { state: OgReceiptState; fonts: OgFont[] 
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', fontSize: 10, color: '#665f51', marginTop: 10, lineHeight: 1.55 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', fontSize: 10, color: '#666666', marginTop: 10, lineHeight: 1.55 }}>
           <div>· 제조사 공식몰·공식 판매처 표시가, 쿠폰·할인 제외 · Source: GenRank.com</div>
           <div>{`· ${clean(model.assumption, 80, '표준 사용량 가정')}`}</div>
         </div>
@@ -326,21 +326,21 @@ function ReceiptCard({ state, fonts }: { state: OgReceiptState; fonts: OgFont[] 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', width: 26, height: 26 }}>
-              <div style={{ width: 11, height: 11, background: '#1b1915', margin: 1 }} />
-              <div style={{ width: 11, height: 11, background: '#1b1915', opacity: 0.4, margin: 1 }} />
-              <div style={{ width: 11, height: 11, background: '#1b1915', opacity: 0.4, margin: 1 }} />
-              <div style={{ width: 11, height: 11, background: '#bc3a29', margin: 1 }} />
+              <div style={{ width: 11, height: 11, background: '#111111', margin: 1 }} />
+              <div style={{ width: 11, height: 11, background: '#111111', opacity: 0.4, margin: 1 }} />
+              <div style={{ width: 11, height: 11, background: '#111111', opacity: 0.4, margin: 1 }} />
+              <div style={{ width: 11, height: 11, background: '#c83226', margin: 1 }} />
             </div>
             <div style={{ fontFamily: 'Serif', fontSize: 19, letterSpacing: 1 }}>3년 진짜 영수증</div>
           </div>
-          <div style={{ fontSize: 16, color: '#665f51' }}>Source: GenRank.com</div>
+          <div style={{ fontSize: 16, color: '#666666' }}>Source: GenRank.com</div>
         </div>
-        <div style={{ display: 'flex', fontFamily: 'Mono', fontSize: 12, color: '#665f51', marginTop: 8, letterSpacing: 0.4 }}>
+        <div style={{ display: 'flex', fontFamily: 'Mono', fontSize: 12, color: '#666666', marginTop: 8, letterSpacing: 0.4 }}>
           {`GenRank.com ${SNAPSHOT.edition.week}주 · 공개 페이지 스냅샷 · v${SNAPSHOT.edition.methodologyVersion}`}
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', marginTop: 10 }}>
-          <div style={{ fontFamily: 'Mono', fontSize: 14, color: '#97291c', letterSpacing: 1.5 }}>
+          <div style={{ fontFamily: 'Mono', fontSize: 14, color: '#a3261c', letterSpacing: 1.5 }}>
             본체만 보고 샀을 때,
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', fontFamily: 'Serif', fontSize: 56, lineHeight: 1.2, marginTop: 8, letterSpacing: -1 }}>
@@ -352,34 +352,34 @@ function ReceiptCard({ state, fonts }: { state: OgReceiptState; fonts: OgFont[] 
             style={{
               display: 'flex',
               flexDirection: 'column',
-              borderLeft: '4px solid #bc3a29',
+              borderTop: '2px solid #111111',
               paddingLeft: 16,
               marginTop: 22,
             }}
           >
-            <div style={{ fontFamily: 'Mono', fontSize: 13, color: '#665f51', letterSpacing: 0.5 }}>
+            <div style={{ fontFamily: 'Mono', fontSize: 13, color: '#666666', letterSpacing: 0.5 }}>
               {`GenRank 카테고리 종합 1위(전체 질문 합산) → ${config.valueShort}`}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 6, flexWrap: 'wrap' }}>
               <div style={{ fontSize: flipFont }}>{clean(state.overallTopName, 24, '—')}</div>
-              <div style={{ fontSize: flipFont - 2, color: '#b8a98c' }}>→</div>
-              <div style={{ fontSize: flipFont, color: flipped ? '#97291c' : '#1e4a39' }}>
+              <div style={{ fontSize: flipFont - 2, color: '#bbbbbb' }}>→</div>
+              <div style={{ fontSize: flipFont, color: flipped ? '#a3261c' : '#111111' }}>
                 {clean(state.valueTopName, 24, '—')}
               </div>
             </div>
-            <div style={{ fontFamily: 'Mono', fontSize: 12.5, color: '#665f51', marginTop: 6 }}>
+            <div style={{ fontFamily: 'Mono', fontSize: 12.5, color: '#666666', marginTop: 6 }}>
               {`GenRank.com ${SNAPSHOT.edition.week}주 · ${formatInt(state.totalBrands)}곳 중 1위 대조 · 종합 1위 ${formatScore(state.overallScore)}점`}
             </div>
           </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ height: 2, background: '#1b1915' }} />
+          <div style={{ height: 2, background: '#111111' }} />
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
             <div style={{ fontSize: 16, color: '#37332b' }}>
               본체 + 잉크·캡슐·필터·칫솔모 × 3년 = 3년 진짜 영수증
             </div>
-            <div style={{ fontFamily: 'Mono', fontSize: 13, color: '#665f51', whiteSpace: 'nowrap' }}>
+            <div style={{ fontFamily: 'Mono', fontSize: 13, color: '#666666', whiteSpace: 'nowrap' }}>
               genrank-3yr-receipt
             </div>
           </div>
@@ -409,21 +409,21 @@ function GenericCard({
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        background: '#f1e9d8',
-        color: '#1b1915',
+        background: '#ffffff',
+        color: '#111111',
         padding: '54px 64px 44px',
         fontFamily: fonts.length > 0 ? 'Sans' : 'sans-serif',
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ fontSize: 21, letterSpacing: 1 }}>3년 진짜 영수증</div>
-        <div style={{ fontSize: 18, color: '#665f51' }}>Source: GenRank.com</div>
+        <div style={{ fontSize: 18, color: '#666666' }}>Source: GenRank.com</div>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column' }}>
-        <div style={{ fontFamily: 'Mono', fontSize: 18, color: '#97291c', letterSpacing: 1.5 }}>{kicker}</div>
+        <div style={{ fontFamily: 'Mono', fontSize: 18, color: '#a3261c', letterSpacing: 1.5 }}>{kicker}</div>
         <div style={{ fontSize: titleSize, lineHeight: 1.22, marginTop: 12, letterSpacing: -1 }}>{title}</div>
-        <div style={{ fontFamily: 'Mono', fontSize: 21, color: '#665f51', marginTop: 16, lineHeight: 1.5 }}>{sub}</div>
+        <div style={{ fontFamily: 'Mono', fontSize: 21, color: '#666666', marginTop: 16, lineHeight: 1.5 }}>{sub}</div>
       </div>
 
       <div
@@ -431,10 +431,10 @@ function GenericCard({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          borderTop: '2px solid #1b1915',
+          borderTop: '2px solid #111111',
           paddingTop: 14,
           fontSize: 17,
-          color: '#665f51',
+          color: '#666666',
         }}
       >
         <div>본체 + 소모품 × 3년 · 제조사 공식몰·공식 판매처 표시가, 쿠폰 제외</div>
@@ -454,17 +454,17 @@ function FallbackCard({ fonts }: { fonts: OgFont[] }) {
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        background: '#f1e9d8',
-        color: '#1b1915',
+        background: '#ffffff',
+        color: '#111111',
         padding: '48px 64px',
         fontFamily: fonts.length > 0 ? 'Sans' : 'sans-serif',
         textAlign: 'center',
       }}
     >
-      <div style={{ fontFamily: 'Mono', fontSize: 17, color: '#97291c', letterSpacing: 2 }}>GENRANK CROSS-CHECK</div>
+      <div style={{ fontFamily: 'Mono', fontSize: 17, color: '#a3261c', letterSpacing: 2 }}>GENRANK CROSS-CHECK</div>
       <div style={{ fontFamily: 'Serif', fontSize: 64, lineHeight: 1.2, marginTop: 12 }}>3년 진짜 영수증</div>
       <div style={{ fontFamily: 'Serif', fontSize: 26, color: '#37332b', marginTop: 14 }}>본체만 보고 샀을 때, 3년 뒤 영수증은 다르다</div>
-      <div style={{ fontFamily: 'Mono', fontSize: 18, color: '#665f51', marginTop: 20 }}>
+      <div style={{ fontFamily: 'Mono', fontSize: 18, color: '#666666', marginTop: 20 }}>
         잉크 · 캡슐 · 필터 · 칫솔모 × 3년 · Source: GenRank.com
       </div>
     </div>

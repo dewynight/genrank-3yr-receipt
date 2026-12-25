@@ -13,10 +13,12 @@ export function SiteFooter() {
         <div className="footer-brand">
           <div className="footer-title">3년 진짜 영수증</div>
           <p className="footer-desc">
-            본체 가격만 보면 놓치는 3년 소모품 비용을 공식몰 공개 가격과 제조사 권장 교체 주기로 계산합니다.
-            AI 추천 순위는 <a href={GENRANK_SITE_URL} target="_blank" rel="noopener noreferrer">GenRank.com</a> 한국
-            인덱스({SNAPSHOT.edition.week}주 · {SNAPSHOT.edition.weekStart} 에디션 · v
-            {SNAPSHOT.edition.methodologyVersion}) 기준입니다.
+            본체 가격만 보면 놓치는 3년 소모품 비용을 공식몰 공개 가격과 제조사 권장 교체 주기로 계산합니다. AI 추천 순위는{' '}
+            <a href={GENRANK_SITE_URL} target="_blank" rel="noopener noreferrer">
+              GenRank.com
+            </a>{' '}
+            한국 인덱스({SNAPSHOT.edition.week}주 · {SNAPSHOT.edition.weekStart} 에디션 · v{SNAPSHOT.edition.methodologyVersion})
+            기준입니다.
           </p>
         </div>
         <div className="footer-cols">
@@ -52,8 +54,8 @@ export function SiteFooter() {
       </div>
       <div className="footer-legal">
         <p>
-          가격은 {PRICE_BASIS_LABEL} 기준이며 쿠폰·카드 할인·배송비는 제외했습니다. 소모품 교체 주기와 사용량은 표준
-          가정으로, 실제 구매가·사용 습관에 따라 달라집니다. AI 추천 순위(GenRank.com)는 품질이나 판매 순위가 아닙니다.
+          가격은 {PRICE_BASIS_LABEL} 기준이며 쿠폰·카드 할인·배송비는 제외했습니다. 소모품 교체 주기와 사용량은 표준 가정으로,
+          실제 구매가·사용 습관에 따라 달라집니다. AI 추천 순위(GenRank.com)는 품질이나 판매 순위가 아닙니다.
         </p>
         <p className="footer-source">
           {GENRANK_ATTRIBUTION} · 가격 수집일 {CONSUMABLES.generatedAt}
