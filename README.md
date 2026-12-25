@@ -686,7 +686,7 @@ Playwright 지연 주입 테스트(로컬 mock, `/api/category/products-home-cof
 
 ### 12-9. 라이브 배포 · 검증 (2026-12-26)
 
-- GitHub `main`: **`87d8831`** (v5 코드 + README) → Vercel 프로덕션 배포 성공 (`success / Vercel`, https://vercel.com/dewynight/genrank-3yr-receipt/6aj6XsEjm3bDq7Ms4oCaLLfPLjP2) → 스크린샷·문서 커밋 `__SHA2__` 재배포 성공.
+- GitHub `main`: **`87d8831`** (v5 코드 + README) → Vercel 프로덕션 배포 성공 (`success / Vercel`, https://vercel.com/dewynight/genrank-3yr-receipt/6aj6XsEjm3bDq7Ms4oCaLLfPLjP2) → 스크린샷·문서 커밋 ``c53f49a`` 재배포 성공.
 - **HTTP 200**: `/` (0.88s) · `/c/products-electronics-printers` · `/c/products-home-coffee-machines` · `/api/og` (1200×630 PNG, 2.6s) · `/api/gap-index` · `/api/category/products-electronics-printers` · `/sitemap.xml` · `/robots.txt` · `/b/캐논-selphy-cp1500` · `/b/코웨이`.
 - **비밀값 노출 0**: 라이브 홈·카테고리·브랜드 HTML에서 `grk_` 0건 · `GENRANK_API_KEY` 0건, 홈 JS 번들 11개에서도 `grk_` · `GENRANK_API_KEY` · `Bearer ` 0건.
 - **라이브 상태**: `측정 주 2026-52주` · `API v2 6/6 · 스냅샷 0/6 · 매칭 모델 19/21` · `API 캐시 갱신 2026-12-26 07:03 KST · 다음 갱신 예정 08:03 KST` · 계산기 대조 카드 `API v2 · 일부 스냅샷`(questions/history 일부 응답 없음 → 같은 주차 스냅샷, v4.1과 동일한 정직 표기).
