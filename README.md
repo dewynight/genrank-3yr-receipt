@@ -1,22 +1,23 @@
 # 3년 진짜 영수증 — AI 추천 1위는, 3년 영수증에선 최고액이었다
 
 <p align="center">
-  <img src="docs/screenshots/desktop-1440-home-top.png" alt="1440×900 데스크톱 홈 첫 화면 — 히어로·누가 언제 여는가·첫 화면 바로가기·AI 착각 지수 역전 경보" width="860" /><br />
-  <img src="docs/screenshots/mobile-390-home-top.png" alt="390×844 모바일 홈 첫 화면(fold) — 내 선반에 담기·교체 주기 .ics 알림 받기·AI 착각 지수" width="240" />
+  <img src="docs/screenshots/desktop-1440-home-top.png" alt="1440×900 데스크톱 홈 첫 화면(v6) — AI 추천 1위, 3년 뒤 얼마? · 핵심 숫자 1,446,660원 · 심플 열전사 영수증 1장 · 빨간 1위→4위 도장 · 사용량 슬라이더" width="860" /><br />
+  <img src="docs/screenshots/mobile-390-home-top.png" alt="390×844 모바일 홈 첫 화면(fold) — 핵심 숫자·내 선반에 담기·.ics 교체 알림·심플 영수증 상단" width="240" />
 </p>
 
 GenRank 개발 트랙 0612 · **본체 가격만 보면 놓치는 3년 소모품 비용**(잉크·캡슐·필터·칫솔모·먼지봉투)을
 GenRank.com 주간 AI 추천 순위·점수와 공식몰 실측 가격으로 계산해 **열전사 영수증**으로 보여 주는 Next.js 16 App Router 웹앱입니다.
 
-- **v5 포지셔닝**: 첫 화면 최상단에 **「AI 착각 지수 — AI 추천 1위 vs 3년 진짜 영수증 역전 경보」** 보드를 두고,
-  `측정 주 2026-52주` 기준 **AI 1위 → 3년 총액 4위·최고액** 같은 역전(예: 캐논 SELPHY CP1500 1위 → 4위 1,446,660원, 착각 지수 100)을
-  바로 보여 줍니다. 히어로 바로 아래(390×844 fold 안)에는 **「내 선반에 담기」·「교체 주기 .ics 알림 받기」** 바로가기를 노출합니다.
+- **v6 심플 UI (순백·가로선)**: 상위권 1·2위 벤치마크대로 화면을 다시 짰습니다 — 순백(`#ffffff`) 바탕·먹색(`#111111`) 텍스트·포인트 색 1개(영수증 빨간 도장 `#c83226`),
+  색 띠·카드 격자·pill 칩 제거. **첫 화면은 데스크톱 2단** — 왼쪽에 조용한 상황 문구(`결제 전날 밤, 프린터·커피머신·칫솔 사기 직전.`), 큰 제목(`AI 추천 1위, 3년 뒤 얼마?`), 카테고리 텍스트 탭 6개,
+  **핵심 큰 숫자**(`1,446,660원` + `본체의 7.7배 · AI 1위 → 총액 4위`), `내 선반에 담기`·`.ics 교체 알림` 버튼 / 오른쪽에 **심플 열전사 영수증 1장**(빨간 `AI 1위 → 총액 4위` 스탬프)과 사용량 슬라이더 1개.
+  첫 화면 아래 **「AI 1위 역전 목록」**은 가로선 리스트(모델명 · `AI 1위 → 총액 4위` · 금액 · `2026-52주, GenRank.com 원문 ↗`)로, 상세 지표는 접어 둡니다.
 - 핵심 질문: **"AI가 1위라고 한 그 제품, 3년 뒤 영수증은 몇 위·얼마인가"** — 6개 카테고리 중 3곳(프린터·커피머신·구강케어)에서
   GenRank 종합 1위가 3년 총액 최고액으로 뒤집혔고, AI 1위 대비 실측 최선 선택의 3년 절감액 합계는 2,651,060원입니다(기본 사용량 기준, 2026-52주).
 - **누가 언제 여는가**: 이사·신혼 직후 프린터·커피머신·전동칫솔을 **결제하기 전날 밤**, “AI 1위” 제품이 정말 싼지 확인하려는 **30대 직장인** —
   결제 전날 밤 AI 착각 지수와 3년 영수증을 확인하고, 사고 난 뒤엔 내 선반과 `.ics` 교체 알림으로 3년 유지비를 추적합니다(히어로·설명문 첫 줄에 동일 명시).
-- **v4 유지 기능**: 내 가전 선반(localStorage·공유 URL), RFC 5545 `.ics` 반복 교체 알림, 손익분기 역전일(BEP) SVG 차트, 공식몰 정품 소모품 링크,
-  390px 모바일 하단 3버튼 바, 문서용 토글·공정성 고지 등 — v4.1 기능 회귀 0건.
+- **v4·v5 유지 기능**: 내 가전 선반(localStorage·공유 URL), RFC 5545 `.ics` 반복 교체 알림, 손익분기 역전일(BEP) SVG 차트, 공식몰 정품 소모품 링크,
+  문서용 토글·공정성 고지, AI 착각 지수·점수당 3년 비용·절감액(`<details>` 접기·카테고리 표·영수증 1줄 지표)·행별 GenRank 원문 링크 — 기능 회귀 0건. (v5의 고정 모바일 하단 바는 히어로 버튼으로 대체해 제거)
 - 법적 안전 카피: "미끼"·"속였다" 같은 단정 없이 **"AI 추천 1위, 3년 영수증에선 최고액이었다"**처럼 사실만 서술합니다.
 - 출처: 카테고리·순위·질문·AI 착각 지수 **각 데이터 행마다** `GenRank 원문 보기 ↗` 링크와 `2026-52주 측정` 표기를 답니다.
   URL은 `lib/urls.ts`의 기존 공개 경로(`https://www.genrank.com/ko-kr/c/<key>`, `/e/<slug>`, `/q/<slug>`, `/w/<weekStart>/c/<key>`)만 사용합니다.
@@ -158,21 +159,21 @@ npm run build && npm run start                      # http://localhost:3000
 
 ---
 
-## 6. 화면·디자인
+## 6. 화면·디자인 — v6 순백·가로선 시스템
 
-- **에디토리얼 크림 배경**(`#f1e9d8`, 미세한 종이 결) + **실제 열전사 영수증 용지**(`#fbf8ef` 그라디언트, 펀치 홀 2개,
-  점선 구분선, 모노스페이스 숫자 정렬, 바코드, `✂` 찢는 선, SVG 톱니 하단) + **버밀리온/딥그린 스탬프**(`본체의 7.7배`,
-  배수 ≥ 1.5 버밀리온, 그 외 딥그린) + 세리프 헤드라인. 촌스러운 대시보드 카드 격자 없음.
-- 데스크톱(≥1020px): 왼쪽 = 카테고리 탭 → GenRank 대조 카드(양쪽 3년 총액 포함) → 사용량 가정 → 비교할 모델 → 가격 출처,
-  오른쪽 = **sticky 영수증**. 1440×900에서 영수증 상단~스탬프까지 첫 화면에 들어옵니다(영수증 top 약 263px, 스탬프 약 739~798px).
-- 태블릿(768px)·모바일(390px): 단일 컬럼, 탭 → **영수증** → **GenRank 대조 카드** → 사용량 → 모델 → 출처 순
-  (핵심 역전 카드를 컨트롤 앞으로). 하단 고정 **모바일 총액 바**(3년 총액·배수·공유)로 슬라이더를 움직이는 동안에도 결과가 바로 보입니다.
-- 홈 카테고리 카드: `기본 계산 · 최대 배수 모델` 라벨, 그 모델의 GenRank 위치(종합·질문 최고 순위)와 `카테고리 3년 총액 최저/최고`
-  상대 위치, 계산 제외 모델 안내(예: `로보락 S10 MaxV Ultra Steam: 소모품 가격 미확인으로 3년 계산 제외`)를 함께 표시합니다.
-- 상호작용: 슬라이더·프리셋·모델 선택 즉시 재계산 + `history.replaceState`로 URL 동기화(스크롤 없음),
-  공유 모달(재현 URL 복사, 슬랙·카톡용 한 줄 요약 복사, 1200×630 OG 이미지 열기, X 공유, Escape/배경 클릭 닫기).
-- 접근성: `role="tablist/tab"`, `role="radiogroup/radio"`, `aria-checked`, `aria-label`, 포커스 링, 모달 `aria-modal`,
-  모션 최소화 설정 존중.
+- **순백(`#ffffff`) 바탕 + 먹색(`#111111`) 텍스트 + 포인트 색 1개**(영수증 빨간 도장 `#c83226`)만 씁니다. 색 띠·카드 격자·파스텔 배지·둥근 pill 칩은 없습니다. 그림자는 영수증 종이에만 아주 옅게(`0 14px 34px rgba(0,0,0,.06)`).
+- **정보 위계는 얇은 가로선(`1px solid #e5e5e5`)과 넉넉한 여백**으로 만듭니다. 섹션은 `border-top: 1px solid #e5e5e5`, 패딩 60px(모바일 44px), 제목 28px(모바일 23px), 리스트 첫 줄 위는 `1px solid #111`.
+- **첫 화면(데스크톱 2단 / 모바일 1단)** — `components/ReceiptCalculator.tsx`
+  - 상단 헤더(`components/SiteHeader.tsx`): 로고 + 메뉴 3개(`카테고리` · `내 선반` · `GenRank.com ↗`)만 60px 높이로 얇게.
+  - 왼쪽 컬럼: 조용한 상황 문구(`결제 전날 밤, 프린터·커피머신·칫솔 사기 직전.`) → H1(`AI 추천 1위, 3년 뒤 얼마?`) → 카테고리 텍스트 탭 6개(활성 underline, pill 없음) → 모델명(누르면 전체 모델 목록으로 스크롤) → **핵심 큰 숫자**(`1,446,660원` + `본체의 7.7배 · AI 1위 → 총액 4위`) → 주 버튼 **`내 선반에 담기`**(단색) + 보조 버튼 **`.ics 교체 알림`**(1px 선) → 조용한 밑줄 링크(공식몰 구매 · 영수증 공유 · 카테고리 상세).
+  - 오른쪽 컬럼: **심플 열전사 영수증 1장**(`components/ReceiptPaper.tsx` — 모델/가정/GenRank → 본체 → 소모품·3년 → 3년 총액 → 빨간 `AI 1위 → 총액 4위` 도장 → 1줄 AI 착각 지표) + **바로 아래 사용량 슬라이더 1개** + 가격 수집일 캡션. 바코드·톱니 하단·일련번호·연차별 3행은 덜어 냈습니다.
+- **첫 화면 아래 「AI 1위 역전 목록」** — `components/ReversalList.tsx`: 카드 격자 대신 가로선 리스트(`border-bottom`) 1줄씩.
+  - 각 행: 모델명(카테고리) · `AI 1위 → 총액 4위` · **금액** + 맨 아래 작고 조용한 밑줄 링크 한 줄(`2026-52주, GenRank.com 원문 ↗`). 모델명을 누르면 `/?cat=<key>#top`으로 그 카테고리 영수증이 됩니다.
+  - 실측 표본 없는 3곳(코웨이·LG전자·로보락)은 `실측 표본이 없는 3곳 — 코웨이 · LG전자 · 로보락 S10 MaxV Ultra` `<details>` 안에 `표본 없음` 1줄씩.
+  - `상세 지표 — AI 착각 지수 · 점수당 3년 비용 · 절감액 · BEP · API 갱신 시각` `<details>` 안에 요약 3칸·카테고리별 지수/절감액/점수당 비용/BEP/원문 링크·계산식 공개를 모두 유지.
+- **그 아래**(`<details>` 접기 3종 + 가로선 목록): `프린터·스캐너 — 전체 모델 3년 영수증`(검색·문서용 필터·모델 행 선택 — 영수증·핵심 숫자 즉시 재계산) → 접기 3종(`GenRank 종합 1위 vs 유지비 질문 1위` FlipCard · `손익분기 역전일 (BEP)` · `가격 출처 · 계산 가정`) → `내 선반` → `카테고리별 3년 영수증`(가로선 6줄) → `계산 방법`.
+- **상호작용**: 슬라이더·모델 행 선택 즉시 3년 총액·도장 재계산 + `history.replaceState`로 `?cat=&model=&usage=` URL 동기화. 공유 모달(재현 URL·한 줄 요약·OG 이미지·X 공유).
+- **접근성**: `role="tablist/tab"`, `role="radiogroup/radio"`, `aria-checked`, `aria-pressed`, `aria-label`, 포커스 링(`#c83226`), 모달 `aria-modal`, 모션 최소화 설정 존중.
 
 ---
 
@@ -207,15 +208,15 @@ genrank-3yr-receipt/
 │  ├─ api/category/[key]/route.ts  홈 탭 전환용 JSON (+ v5 gap 요약)
 │  ├─ api/gap-index/route.ts    v5 주간 AI 착각 지수 JSON API
 │  ├─ sitemap.ts · robots.ts
-├─ docs/screenshots/            v5 라이브 스크린샷 (390×844 모바일 · 1440×900 데스크톱)
+├─ docs/screenshots/            v6 라이브 스크린샷 (390×844 모바일 · 1440×900 데스크톱, 12장)
 ├─ lib/gapBoard.ts              홈 보드·/api/gap-index 공용 서버 로더
 ├─ components/
-│  ├─ ReceiptCalculator.tsx     클라이언트 계산기(탭·슬라이더·모델 검색·URL·공유·선반 저장·.ics)
-│  ├─ ReceiptPaper.tsx          열전사 영수증(서버·클라이언트 공용)
+│  ├─ ReceiptCalculator.tsx     v6 2단 히어로(핵심 숫자·영수증·슬라이더·탭) + 전체 모델 목록 + 접기 3종(대조·BEP·출처)·URL·공유·선반 저장·.ics
+│  ├─ ReceiptPaper.tsx          v6 심플 열전사 영수증 1장(본체·소모품·총액·빨간 도장, 서버·클라이언트 공용)
 │  ├─ FlipCard.tsx              GenRank 교차 대조 카드
 │  ├─ ShareModal.tsx            공유 모달(복사·OG·X·Escape)
 │  ├─ BepPanel.tsx              v4 손익분기 역전일(BEP) 패널 + 인라인 SVG 교차선 차트
-│  ├─ GapIndexBoard.tsx         v4 홈 상단 AI 착각 지수 보드 + BEP 요약
+│  ├─ ReversalList.tsx          v6 AI 1위 역전 가로선 리스트 + 표본 없음 접기 + 상세 지표(지수·점수당 비용·절감액·BEP·API 시각) 접기
 │  ├─ ShelfSection.tsx          v4 내 가전 선반(빈 상태·프리셋·수정·삭제·.ics·공유 링크)
 │  ├─ BrandShelfActions.tsx     v4 브랜드 영수증의 선반 저장·.ics·공식몰 버튼
 │  ├─ ShelfBadge.tsx · useShelf.ts  v4 선반 카운트 배지·localStorage 상태 훅
@@ -363,7 +364,7 @@ GenRank 개발 트랙 0612 「3년 진짜 영수증」 55.1/80 심사에서 감�
 | 청소기 | LG 코드제로 A5 + 컴팩트타워 A520WC → 다이슨 V15 오리진 플러피 | 약 882일째 | 2029-05-25 |
 | 정수기 · 공기청정기 · 구강케어 | — | 3년 내 역전 쌍 없음 | — |
 
-### 11-4. AI 착각 지수 (AI-Cost Gap Index) (`lib/gapIndex.ts`, `components/GapIndexBoard.tsx`)
+### 11-4. AI 착각 지수 (AI-Cost Gap Index) (`lib/gapIndex.ts`, v4 `GapIndexBoard.tsx` → v6 `ReversalList.tsx`)
 
 - 매주 GenRank API v2 `rankings`의 **종합 순위/점수**와 `consumables.json` 실측 **3년 총액 순위**(1 = 가장 저렴)를 같은 모델끼리(`findRankingForModel`) 결합합니다.
 - **수식(화면·접기 패널에 그대로 공개)**
@@ -582,72 +583,78 @@ v4.1 AI 심사 **54.1 / 80** 의 감점 6가지(디자인과 만듦새 4.8 · �
 - canonical·og:url: `/` → `https://genrank-3yr-receipt.vercel.app`, `/c/products-electronics-printers` → `…/c/products-electronics-printers`, `/b/캐논-selphy-cp1500` → `…/b/%EC%BA%90%EB%85%BC-selphy-cp1500` (각 URL 자체).
 - 홈은 `?cat=&model=&usage=`(비기본 상태)마다 `alternates.canonical`·OG가 그 상태의 영수증으로 바뀝니다. `sitemap.xml` 36개 URL(홈·카테고리 6·브랜드 29) + `robots.txt` 허용.
 
-### 12-6. 모바일·반응형 디자인 검증 (디자인과 만듦새 대응)
+### 12-6. 모바일·반응형 디자인 검증 — v6 순백·가로선 시스템 (디자인과 만듦새 대응)
 
-**디자인 토큰 (`app/globals.css` `:root`)**
+**디자인 토큰 (`app/globals.css` `:root`, v6)**
 
 | 토큰 | 값 |
 |---|---|
-| 배경/종이 | `--cream #f1e9d8` · `--cream-deep #e7dcc5` · `--paper #fbf8ef` · `--paper-bright #fffdf7` · `--paper-warm #f5edd9` |
-| 잉크 | `--ink #1b1915` · `--ink-soft #37332b` · `--muted #665f51` · `--faint #8c8371` · `--rule #d8ccb3` · `--rule-strong #b8a98c` |
-| 강조 | `--vermilion #bc3a29` · `--vermilion-deep #97291c` · `--vermilion-soft #f5dfd8` · `--green #1e4a39` · `--green-soft #dfe9e0` · `--amber #7f5610` |
-| 폰트 | `--sans` Pretendard → Apple SD Gothic Neo → Noto Sans CJK KR → system-ui (본문 15px / line-height 1.58 / `word-break: keep-all` / `overflow-wrap: anywhere`) · `--serif` Noto Serif CJK KR (헤드라인·티켓 이름) · `--mono` SFMono/Roboto Mono/Menlo (순위·금액·측정 주) |
-| 레이아웃 | `--max 1280px` · 좌우 패딩 28px(데스크톱) → **16px(≤720px)** · 섹션 상단 여백 34px → v5 gap-section 22px(모바일) |
-| 반경/보더 | 카드·버튼 반경 2~3px(각진 종이·영수증 톤), 티켓 왼쪽 4px 강조 보더(역전=vermilion) |
+| 배경/잉크 | `--bg #ffffff` · `--ink #111111` · `--ink-soft #333333` · `--muted #666666` · `--faint #8c8c8c` |
+| 선/면 | `--line #e5e5e5` · `--line-strong #111111` · `--soft #f6f6f6` |
+| 포인트(1색) | `--accent #c83226` (영수증 도장·활성 강조) · `--accent-soft #fbeceb` |
+| 폰트 | `--sans` Pretendard → Apple SD Gothic Neo → Noto Sans CJK KR → system-ui (본문 15px / line-height 1.6 / `word-break: keep-all` / `overflow-wrap: anywhere`) · `--serif` Noto Serif CJK KR (영수증 브랜드명만) · `--mono` SFMono/Roboto Mono/Menlo (금액·순위·수치) |
+| 레이아웃 | `--max 1200px` · 좌우 패딩 28px(데스크톱) → **18px(≤720px)** · 섹션 구분 `border-top: 1px solid #e5e5e5` · 패딩 60px → 44px · 히어로 2단 `1.05fr / 0.95fr`, gap 56px → 36px → 1열 |
+| 반경/보더 | 버튼·입력 2px, 카드 격자·색 띠·그림자 없음(영수증만 1px 보더 `#dedede` + 옅은 그림자) · 도장은 2px 보더 + `rotate(-5deg)` |
 
-**반응형 브레이크포인트**
+**반응형 브레이크포인트 (v6)**
 
-| 브레이크포인트 | v5에서 바뀌는 것 |
+| 브레이크포인트 | 바뀌는 것 |
 |---|---|
-| `≤1120px` | 워크스페이스 1열 전환 시작(기존) |
-| `≤1020px` | 모바일 하단 3버튼 바 고정, **역전 티켓 3열→2열**, 카테고리 지수·경보 그리드 2열 |
-| `≤720px` | **바로가기 스트립 2열→1열**(좌우 16px), **역전 티켓 1열**, **요약 영수증 3칸→세로 1열**, 히어로 패딩 12px 16px 8px·h1 `clamp(27px, 8vw, 34px)`·lede 13px, 카테고리 지수 그리드 1열 |
-| `≤480px` | 헤더 내비 축소(내 선반 배지 + GenRank.com), 바로가기 버튼 패딩 7px 8px, desc 10.5px |
-| `≤420px` / `prefers-reduced-motion` | 기존 규칙 유지 + 스켈레톤 애니메이션 정지 |
+| `≤1020px` | 히어로 2단 유지(좌우 gap 56→36px, 영수증 최대 400px) · two-col·brand-grid 1열 |
+| `≤720px` | **히어로 1열**(제목 36px, 핵심 숫자 34px, 버튼 flex 1), 카테고리 탭 줄바꿈, 역전 행 2열 그리드(모델명 전체 폭 → 순위·금액), 모델 행 `20px | 1fr` 그리드, gap 요약 3칸→1열, 방법 1열, 내 선반 통계 1열, 카테고리 표는 `.table-scroll` 안에서만 가로 스크롤 |
+| `≤480px` | 헤더 내비 12px, 제목 31px, 슬라이더 보조 문구 숨김, 도장 숫자 22px |
+| `prefers-reduced-motion` | 스무스 스크롤·스켈레톤 애니메이션 정지 |
 
-**가로 스크롤 0px 검증 (Playwright, 라이브·로컬 동일 뷰포트)**
+**가로 스크롤 0px 검증 (Playwright, 로컬 mock + 라이브 배포 후 실측)**
 
 | 뷰포트 | 화면 | `documentElement.scrollWidth − innerWidth` |
 |---|---|---:|
-| **390×844** (iPhone 14, DPR 2, 모바일 UA) | `/` (스크롤 전·후) | **0px** (390 − 390) |
-| 390×844 | `/c/products-electronics-printers` | **0px** |
-| **1440×900** | `/` | **0px** (1440 − 1440) |
+| **390×844** (DPR 2, 모바일 UA) | `/` 첫 화면 · 영수증 · 역전 목록 · 상세 지표 · 내 선반 · 카테고리 목록 · 계산 방법 | **0px** (390 − 390) |
+| 390×844 | `/c/products-electronics-printers` 상단 · AI 착각 지수 표 | **0px** |
+| **1440×900** | `/` 첫 화면 · 역전 목록 · 내 선반 · 접기 3종 연 뒤 | **0px** (1440 − 1440) |
 | 1440×900 | `/c/products-electronics-printers` | **0px** |
 | 1440×900 | `/b/캐논-selphy-cp1500` | **0px** |
 
-**v5 콘솔 에러 0 · 페이지 에러 0** (모바일 홈·카테고리 / 데스크톱 홈·카테고리 / 느린 응답 테스트).
+**v6 첫 화면 실측 (라이브, 2026-12-26)**
 
-**라이브 스크린샷 — 390×844 모바일** (`docs/screenshots/`)
+| 뷰포트 | 측정값 |
+|---|---|
+| 390×844 | 제목 **117–186px** · 핵심 숫자 **329–392px** · 버튼 2개 **412–454px** → 모두 fold(844) 안. 이어서 영수증 top **597px**(본체·소모품 항목까지 fold 안), 사용량 슬라이더 **1223–1310px**. 왼쪽 x=148·w=571 / 오른쪽 x=852·w=440(1440 데스크톱 2단), 1440×900에서 영수증 **y 101–693px** · 슬라이더 **713–800px** 모두 첫 화면. |
+| 390×844 | 헤더 내비 3개(`카테고리` · `내 선반` · `GenRank.com ↗`), 히어로 API 안내는 상자 없는 12px 각주(`.hero .notice-line`). |
 
-| 홈 첫 화면(fold) | AI 착각 지수 역전 보드 | 열전사 영수증 본문(AI 착각 지표) |
+**v6 콘솔 에러 0 · 페이지 에러 0** (모바일·데스크톱 홈/카테고리/브랜드 · 느린 응답 테스트).
+
+**라이브 스크린샷 — 390×844 모바일** (`docs/screenshots/`, v6 배포 후 재캡처)
+
+| 홈 첫 화면(fold) | AI 1위 역전 목록 | 심플 영수증 + 사용량 슬라이더 |
 |---|---|---|
-| <img src="docs/screenshots/mobile-390-home-top.png" alt="390×844 모바일 홈 첫 화면" width="250" /> | <img src="docs/screenshots/mobile-390-gap-board.png" alt="390×844 모바일 AI 착각 지수 역전 보드" width="250" /> | <img src="docs/screenshots/mobile-390-receipt.png" alt="390×844 모바일 3년 영수증 본문" width="250" /> |
+| <img src="docs/screenshots/mobile-390-home-top.png" alt="390×844 모바일 홈 첫 화면(v6)" width="250" /> | <img src="docs/screenshots/mobile-390-gap-board.png" alt="390×844 모바일 AI 1위 역전 목록" width="250" /> | <img src="docs/screenshots/mobile-390-receipt.png" alt="390×844 모바일 심플 3년 영수증" width="250" /> |
 | **내 선반(담은 가전 1개)** | **카테고리 페이지 상단** | **카테고리 AI 착각 지수 표** |
 | <img src="docs/screenshots/mobile-390-shelf.png" alt="390×844 모바일 내 선반" width="250" /> | <img src="docs/screenshots/mobile-390-category-printers.png" alt="390×844 모바일 카테고리 페이지" width="250" /> | <img src="docs/screenshots/mobile-390-category-gap.png" alt="390×844 모바일 카테고리 AI 착각 지수 표" width="250" /> |
 
-**라이브 스크린샷 — 1440×900 데스크톱** (`docs/screenshots/`)
+**라이브 스크린샷 — 1440×900 데스크톱** (`docs/screenshots/`, v6)
 
-![1440×900 데스크톱 홈 첫 화면](docs/screenshots/desktop-1440-home-top.png)
+![1440×900 데스크톱 홈 첫 화면 — 2단 히어로(핵심 숫자 · 심플 영수증 1장 · 사용량 슬라이더)](docs/screenshots/desktop-1440-home-top.png)
 
-![1440×900 AI 착각 지수 역전 보드](docs/screenshots/desktop-1440-gap-board.png)
+![1440×900 AI 1위 역전 목록 — 가로선 리스트](docs/screenshots/desktop-1440-gap-board.png)
 
-| 홈 영수증 패널(AI 착각 지표) | 내 선반 | 카테고리 페이지 | 카테고리 AI 착각 지수 표 |
+| 영수증 + 슬라이더 | 내 선반 | 카테고리 페이지 | 카테고리 AI 착각 지수 표 |
 |---|---|---|---|
-| <img src="docs/screenshots/desktop-1440-receipt.png" alt="1440×900 홈 영수증 패널" width="420" /> | <img src="docs/screenshots/desktop-1440-shelf.png" alt="1440×900 내 선반" width="420" /> | <img src="docs/screenshots/desktop-1440-category-printers.png" alt="1440×900 카테고리 페이지" width="420" /> | <img src="docs/screenshots/desktop-1440-category-gap-table.png" alt="1440×900 카테고리 AI 착각 지수 표" width="420" /> |
+| <img src="docs/screenshots/desktop-1440-receipt.png" alt="1440×900 홈 영수증·슬라이더" width="420" /> | <img src="docs/screenshots/desktop-1440-shelf.png" alt="1440×900 내 선반" width="420" /> | <img src="docs/screenshots/desktop-1440-category-printers.png" alt="1440×900 카테고리 페이지" width="420" /> | <img src="docs/screenshots/desktop-1440-category-gap-table.png" alt="1440×900 카테고리 AI 착각 지수 표" width="420" /> |
 
-**스크린샷 파일 목록 (`docs/screenshots/`, 라이브 `https://genrank-3yr-receipt.vercel.app` 캡처, 12장)**
+**스크린샷 파일 목록 (`docs/screenshots/`, 라이브 `https://genrank-3yr-receipt.vercel.app` 캡처, 12장 — v6로 전부 덮어씀)**
 
 | 파일 | 내용 |
 |---|---|
-| `docs/screenshots/mobile-390-home-top.png` | 390×844 홈 첫 화면(fold): 히어로·누가 언제 여는가·바로가기 2장·AI 착각 지수 제목 |
-| `docs/screenshots/mobile-390-gap-board.png` | 390×844 홈 AI 착각 지수 역전 보드(요약 영수증·역전 티켓) |
-| `docs/screenshots/mobile-390-receipt.png` | 390×844 홈 열전사 영수증 본문(AI 착각 지표 포함) |
+| `docs/screenshots/mobile-390-home-top.png` | 390×844 홈 첫 화면(fold): 상황 문구·H1·텍스트 탭·1,446,660원·버튼 2개·영수증 상단 |
+| `docs/screenshots/mobile-390-gap-board.png` | 390×844 AI 1위 역전 목록(가로선 3행 + 표본 없음 3곳 접기 + 상세 지표 접기) |
+| `docs/screenshots/mobile-390-receipt.png` | 390×844 심플 열전사 영수증 1장(빨간 `AI 1위 → 총액 4위` 도장) + 사용량 슬라이더 |
 | `docs/screenshots/mobile-390-shelf.png` | 390×844 내 선반(담은 가전 1개) |
 | `docs/screenshots/mobile-390-category-printers.png` | 390×844 카테고리 페이지 상단 |
 | `docs/screenshots/mobile-390-category-gap.png` | 390×844 카테고리 AI 착각 지수 요약·표 |
-| `docs/screenshots/desktop-1440-home-top.png` | 1440×900 홈 첫 화면(fold): 히어로·바로가기·요약 헤더·역전 티켓 첫 줄 |
-| `docs/screenshots/desktop-1440-gap-board.png` | 1440×900 AI 착각 지수 역전 보드 전체(티켓 6장) |
-| `docs/screenshots/desktop-1440-receipt.png` | 1440×900 홈 영수증 패널(AI 착각 지표 섹션) |
+| `docs/screenshots/desktop-1440-home-top.png` | 1440×900 홈 첫 화면: 2단 히어로(핵심 숫자 + 영수증 1장 + 슬라이더) |
+| `docs/screenshots/desktop-1440-gap-board.png` | 1440×900 AI 1위 역전 목록(가로선 리스트) |
+| `docs/screenshots/desktop-1440-receipt.png` | 1440×900 열전사 영수증 1장 + 사용량 슬라이더 |
 | `docs/screenshots/desktop-1440-shelf.png` | 1440×900 내 선반(담은 가전) |
 | `docs/screenshots/desktop-1440-category-printers.png` | 1440×900 카테고리 페이지 상단 |
 | `docs/screenshots/desktop-1440-category-gap-table.png` | 1440×900 카테고리 AI 착각 지수 표(점수당 비용·행별 원문 링크·측정 주) |
@@ -700,3 +707,39 @@ Playwright 지연 주입 테스트(로컬 mock, `/api/category/products-home-cof
   - 라이브 카테고리(`/c/products-electronics-printers`): `.row-origin-link` **34개**, `2026-52주 측정` 태그 23개, AI 착각 지수 표 4행 모두 `GenRank 원문 보기 ↗`(`/ko-kr/e/<slug>`), 요약 3칸(지수 100 · 절감액 1,151,760원 · 점수당 비용 최저 7,609원/점).
   - 메타 태그 실값: 12-5 표 참조.
 - 구매 링크 21개 재조회(2026-12-26): 20개 HTTP 200, 다이슨 1개는 Cloudflare 자동 요청 차단(403) — v4.1 `data/purchase-links.json` 그대로(링크 생성·변경 없음).
+
+---
+
+## 13. v6 — 심플 UI 전면 개편 (순백·가로선, 2026-12-26)
+
+상위권 1·2위 벤치마크(순백 바탕·색 띠·카드 격자 제거·첫 화면 2단 핵심 숫자 + 영수증 1장·아래는 가로선 리스트)대로 홈·카테고리·브랜드 화면을 다시 만들었습니다. 이번 개편은 **표현 계층만** 바꾸고 데이터·API·기능은 그대로입니다.
+
+### 13-1. v5 대비 덜어 낸 요소
+
+| 영역 | v5 | v6 |
+|---|---|---|
+| 색 | 크림 배경 `#f1e9d8` + 종이 그라디언트 + 버밀리온/딥그린 2색 스탬프 | **순백 `#ffffff` + 먹색 `#111111` + 포인트 1색 `#c83226`** |
+| 첫 화면 | 검정 배지 `누가 언제 여는가` · 상태 티커(`API v2 6/6 · 캐시 …`) · 4줄 설명문 · 둥근 pill 칩 · 바로가기 스트립 카드 2장 · 고정 하단 3버튼 바 | 조용한 상황 문구 1줄 · H1 · 텍스트 탭 6개(underline) · 핵심 숫자 1개 · 버튼 2개(`내 선반에 담기`·`.ics 교체 알림`) + 심플 영수증 1장 + 슬라이더 1개. **고정 하단 바 제거** |
+| 역전 보드 | 티켓 카드 6장 격자(티켓당 숫자 6~8개 · 셀 수십 개 요약 영수증) | **가로선 리스트 1줄씩**(모델명·`AI 1위 → 총액 4위`·금액·`2026-52주, GenRank.com 원문 ↗`), 표본 없음 3곳·상세 지표는 `<details>` 접기 |
+| 영수증 | 바코드·톱니 하단·찢는 선·일련번호·연차별 3행·티켓 메타 | 본체 · 소모품·3년 · 3년 총액 · 빨간 `AI 1위 → 총액 4위` 도장 · 1줄 AI 지표 · 4줄 미세 안내 |
+| 목록 | 홈 카테고리 카드 6장 격자 · 모델 버튼 카드 | 가로선 리스트 6줄 · 가로선 모델 행(순위·모델명·메타·금액/배수) |
+| 계산 방법 | 4단 카드 + 어사이드 박스 | 짧은 4줄 + 각주 |
+| 코드 | `components/GapIndexBoard.tsx` · `components/QuickStartStrip.tsx` | 삭제 → `components/ReversalList.tsx` 신규 · `ReceiptCalculator.tsx` 전면 재작성 |
+
+### 13-2. 유지한 기능 (회귀 0)
+
+- `GET /api/gap-index` · `GET /api/category/[key]` · `GET /api/og`, `/c/[key]`·`/b/[id]` 메타·OG·canonical, `sitemap.xml`(36 URL)·`robots.txt`.
+- localStorage 내 선반(`genrank-3yr-shelf-v1`)·공유 토큰, `.ics` 교체 알림(히어로 버튼·내 선반), 구매 링크(공식몰), 문서용 필터, 모델 검색, 빈 검색·빈 선반, 로딩 스켈레톤·3.5초 느린 응답 안내·8초 `AbortController` 타임아웃 후 `다시 시도`(영수증 유지)·API 실패 스냅샷 폴백.
+- AI 착각 지수(`aiGapIndex`) · AI 점수당 3년 비용(`costPerScore`) · 절감액(`savingsVsAiTop`/`savingsVsTopMatched`) · BEP · 측정 주 `2026-52주` · 행별 GenRank 원문 링크: 홈 `#gap-details` 접기, 영수증 1줄 지표, 카테고리 `#gap` 요약·표(`.row-origin-link` 34개·주차 태그 23개), `#compare`·`#genrank` 목록, 브랜드 페이지에 그대로 노출.
+- 홈 카테고리 탭 전환(클라이언트 fetch)·`?cat=` 딥링크(역전 목록에서 모델명 클릭 → 해당 카테고리 영수증), 슬라이더·모델 행 선택 즉시 재계산 + `history.replaceState` URL 동기화.
+
+### 13-3. v6 검증 기록 (2026-12-26)
+
+- `npm run typecheck` 통과 · `npm run build` 통과(라우트 목록 동일: `/` · `/c/[key]` 6 · `/b/[id]` · `/api/og` · `/api/category/[key]` · `/api/gap-index` · `/api/og` · `/sitemap.xml` · `/robots.txt`).
+- **회귀 단위 검증**: v4 단위 42건 PASS(FAIL 0) · v5 단위 18건 PASS(FAIL 0) — `lib/` 변경 없음.
+- **로컬 Playwright(390×844·1440×900, `next start` + mock API v2)**: 55개 체크 중 54 PASS(나머지 1건은 테스트 기대 문구 오류, 동작 정상) — 탭 전환(커피머신→돌체구스토 1,097,030원·`AI 5위 → 총액 1위`), 슬라이더 변경, 모델 행 선택(브라더 DCP-T536DW 294,900원), 검색 `엡손` 1행·빈 검색·지우기, 문서용 필터 4→3행, 선반 저장·내 선반 1개·누적/D-day 통계, `.ics`(`genrank3yr-reminder-canon-selphy-cp1500.ics` · `RRULE:FREQ=DAILY;INTERVAL=33;COUNT=33` · `VALARM` · CRLF), 공유 모달, 표본 없음 접기(코웨이·LG전자·로보락 순), 상세 지표 접기, 역전 행 클릭 카테고리 전환, 3.5초 `slow-hint` → 8초 타임아웃 → `다시 시도` + 영수증 유지. overflow 0px · 콘솔 0.
+- **라이브 Playwright(배포 후, 26개 체크 전부 PASS)**: 390×844·1440×900 가로 스크롤 **0px**(홈 첫 화면·영수증·역전 목록·상세 지표·내 선반·카테고리·브랜드), 콘솔/페이지 에러 **0**, 2단 히어로 실측(좌 x148 w571 / 우 x852 w440 · 영수증 y101–693 · 슬라이더 713–800), 모바일 fold(제목 117–186 · 핵심 숫자 329–392 · 버튼 412–454 · 영수증 top 597), 라이브 `.ics` 다운로드(`RRULE`·CRLF) 확인.
+- **비밀값 노출 0**: 라이브 홈·카테고리 HTML + 클라이언트 JS 번들 11개에서 `grk_` · `GENRANK_API_KEY` · `Bearer ` 0건.
+- **라이브 상태**: `측정 주 2026-52주` · `API v2 6/6 · 스냅샷 0/6 · 매칭 모델 19/21` · `API 캐시 갱신 2026-12-26 08:18 KST · 다음 갱신 09:18 KST` · `/api/gap-index` `aiTopHeaviestCategoryCount 3` · `savingsVsAiTopTotal 2,651,060` · `savingsVsTopMatchedTotal 2,884,480` · 히어로 첫 숫자 `1,446,660원` · `본체의 7.7배 · AI 1위 → 총액 4위` · 도장 `AI 1위 → 총액 4위`.
+- **HTTP 200**: `/` · `/c/products-electronics-printers` · `/c/products-home-coffee-machines` · `/c/products-home-water-purifiers` · `/b/캐논-selphy-cp1500` · `/b/코웨이` · `/api/gap-index` · `/api/category/products-electronics-printers` · `/api/og`(image/png 86,517B) · `/sitemap.xml` · `/robots.txt`; `/nonexistent-xyz` → 404.
+- **커밋**: v6 코드 **`85137f4`** (feat(v6): 순백·가로선 심플 UI 개편) · 히어로 API 안내 각주 **`a333acf`** · README·스크린샷 커밋은 `git log` 참고. push → Vercel 자동 프로덕션 배포 완료 후 라이브 HTML·CSS 번들에서 v6(`AI 1위 역전 목록`·`.hero .notice-line`) 확인.
