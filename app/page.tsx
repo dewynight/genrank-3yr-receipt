@@ -2,24 +2,24 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { CategoryIcon } from '@/components/CategoryIcon';
-import { GapIndexBoard, type GapBoardCategory } from '@/components/GapIndexBoard';
+import { GapIndexBoard } from '@/components/GapIndexBoard';
 import { JsonLd } from '@/components/JsonLd';
+import { QuickStartStrip } from '@/components/QuickStartStrip';
 import { ReceiptCalculator, type CategoryBundle } from '@/components/ReceiptCalculator';
 import { ShelfSection } from '@/components/ShelfSection';
-import { computeBep } from '@/lib/bep';
-import { periodLabel, quoteModel } from '@/lib/calc';
+import { quoteModel } from '@/lib/calc';
 import { CATEGORY_CONFIGS, DEFAULT_CATEGORY_KEY, getCategoryConfig, type CategoryConfig } from '@/lib/categories';
 import { PRICE_BASIS_LABEL } from '@/lib/copy';
 import { CONSUMABLES, HORIZON_YEARS, getConsumablesCategory, isPlaceholderData } from '@/lib/consumables';
-import { kstTodayIso } from '@/lib/dates';
-import { curatedMatchesForCategory, getCategoryView, getRankingsSummary, type CategoryView } from '@/lib/data';
-import { buildGapBoard, computeGapForCategory } from '@/lib/gapIndex';
+import { curatedMatchesForCategory, getCategoryView, type CategoryView } from '@/lib/data';
+import { loadGapBoard } from '@/lib/gapBoard';
 import { formatInt, formatWon } from '@/lib/format';
 import { rankEntityNote, sameName } from '@/lib/match';
 import { buildReceiptDescription, buildReceiptTitle } from '@/lib/receipt-text';
 import { SNAPSHOT, getSnapshotCategory } from '@/lib/snapshot';
 import { siteOrigin } from '@/lib/site';
 import { buildOgReceiptUrl, buildReceiptQuery, pickDefaultModelId, resolveModelId, resolveUsage } from '@/lib/ui-state';
+import { genrankCategoryUrl } from '@/lib/urls';
 
 export const dynamic = 'force-dynamic';
 
@@ -202,46 +202,10 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   const st = await resolveHome(searchParams);
   const tabs = CATEGORY_CONFIGS.map((c) => ({ key: c.key, tabLabel: c.tabLabel }));
 
-  // Weekly AI-Cost Gap index + BEP summary at each category's default usage.
-  const todayIso = kstTodayIso();
-  const gapPairs = await Promise.all(
-    CATEGORY_CONFIGS.map(async (config) => {
-      const category = getConsumablesCategory(config.key);
-      const rankings = await getRankingsSummary(config.key);
-      if (!category || !rankings) return null;
-      const period = category.usagePeriod ?? config.period;
-      const usage = resolveUsage(category, null);
-      const summary = computeGapForCategory({
-        config,
-        category,
-        rankings: rankings.rankings,
-        usage,
-        period,
-        years: HORIZON_YEARS,
-        meta: {
-          weekLabel: rankings.weekLabel,
-          weekStart: rankings.weekStart,
-          source: rankings.source,
-          partialDegraded: false,
-          fetchedAt: rankings.fetchedAt,
-          nextRefreshAt: rankings.nextRefreshAt,
-        },
-      });
-      const quotes = category.models.map((m) => quoteModel(m, usage, period, HORIZON_YEARS));
-      const bep = computeBep({ quotes, usage, period, todayIso, horizonDays: HORIZON_YEARS * 365 });
-      const item: GapBoardCategory = {
-        key: config.key,
-        label: config.fullLabel,
-        shortLabel: config.tabLabel,
-        summary,
-        bep,
-        defaultUsageLabel: `${periodLabel(period)} ${formatInt(usage)}${category.usageUnit ?? ''}`,
-      };
-      return item;
-    }),
-  );
-  const gapCategories = gapPairs.filter((v): v is GapBoardCategory => v !== null);
-  const gapBoard = buildGapBoard(gapCategories.map((g) => g.summary));
+  // Weekly AI 착각 지수 board + BEP summary at each category's default usage (single source · lib/gapBoard.ts).
+  const gapData = await loadGapBoard();
+  const gapCategories = gapData.categories;
+  const gapBoard = gapData.board;
 
   const bundles: Record<string, CategoryBundle> = {};
   for (const c of CATEGORY_CONFIGS) {
@@ -320,25 +284,41 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
           </ul>
         </div>
         <h1 className="hero-title">
-          본체만 보고 샀을 때, <br className="only-mobile" />
-          <em>3년 뒤 영수증</em>은 다르다
+          AI 추천 1위, <br className="only-mobile" />
+          <em>3년 영수증에선 최고액</em>이었다
         </h1>
         <p className="hero-lede">
-          GenRank 카테고리 종합 1위(전체 질문 합산)와 유지비 질문 1위가 {cards.length}개 중 {flippedCount}개
-          카테고리에서 다릅니다. 전기요금이 아니라{' '}
-          <strong>계속 사야 하는 잉크·캡슐·필터·칫솔모</strong>를 본체값에 3년치로 붙여 계산했습니다. 열전사 영수증은 사용량
-          슬라이더에 따라 실시간으로 다시 찍힙니다.
+          GenRank.com 주간 순위(측정 주 {SNAPSHOT.edition.week}주) <strong>AI 추천 1위</strong>와 공식몰 실측{' '}
+          <strong>3년 총액 순위</strong>를 매주 맞대어 <strong>「AI 착각 지수」</strong>로 계산합니다.{' '}
+          {cards.length}개 카테고리 중 {gapBoard.aiTopHeaviestCategories.length}곳에서 AI 종합 1위가 3년 총액 최고액으로
+          뒤집혔습니다. 잉크·캡슐·필터·칫솔모를 본체값에 3년치로 붙인 열전사 영수증은 사용량에 따라 다시 찍힙니다.
         </p>
-        <p className="hero-position">
-          사기 전엔 <strong>손익분기 역전 시계</strong>, 사고 나서는 <strong>가전 유지비 주치의</strong> — 내 선반에 담고{' '}
-          <strong>.ics 교체 알림</strong>을 받으며, 주간 <strong>AI 괴리 지수</strong>로 AI 추천 순위와 3년 실측 유지비 순위의 차이를
-          추적합니다.
+        <p className="hero-who">
+          <span className="hero-who-tag">누가 언제 여는가</span>
+          <span>
+            이사·신혼 직후 프린터·커피머신·전동칫솔을 <strong>결제하기 전날 밤</strong>, &ldquo;AI 1위&rdquo; 제품이 정말 싼지
+            확인하려는 <strong>30대 직장인</strong> — 결제 전날 밤 AI 착각 지수와 3년 영수증을 확인하고, 사고 난 뒤엔 내 선반과{' '}
+            <strong>.ics 교체 알림</strong>으로 3년 유지비를 추적합니다.
+          </span>
         </p>
       </section>
 
-      <ShelfSection />
+      {st.quote && st.category && st.modelId ? (
+        <QuickStartStrip
+          categoryKey={st.catKey}
+          modelId={st.modelId}
+          modelName={st.quote.model.name}
+          categoryLabel={st.category.label}
+          usageLabel={st.category.usageLabel}
+          usage={st.usage}
+          unit={st.category.usageUnit ?? ''}
+          period={st.category.usagePeriod ?? st.config.period}
+        />
+      ) : null}
 
       <GapIndexBoard categories={gapCategories} board={gapBoard} />
+
+      <ShelfSection />
 
       <ReceiptCalculator
         tabs={tabs}
@@ -366,14 +346,16 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
 
         <div className="cat-cards">
           {cards.map((card) => (
-            <Link key={card.config.key} href={`/c/${card.config.key}`} className="cat-card">
+            <div key={card.config.key} className="cat-card">
               <div className="cat-card-top">
                 <span className="cat-card-icon">
                   <CategoryIcon glyph={card.config.glyph} size={22} />
                 </span>
                 <span className="cat-card-en">{card.config.english}</span>
               </div>
-              <h3>{card.config.fullLabel}</h3>
+              <h3>
+                <Link href={`/c/${card.config.key}`}>{card.config.fullLabel}</Link>
+              </h3>
               <p className="cat-card-fact">{card.config.headlineFact}</p>
               <dl className="cat-card-flip">
                 <div>
@@ -405,8 +387,16 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
                   {card.total !== null ? formatWon(card.total) : '가격 확인 필요'}
                   {card.ratio !== null ? <small> · 본체의 {card.ratio.toFixed(1)}배</small> : null}
                 </span>
-                <span className="cat-card-go">3년 영수증 보기 →</span>
+                <span className="cat-card-go">
+                  <Link href={`/c/${card.config.key}`}>3년 영수증 보기 →</Link>
+                </span>
               </div>
+              <p className="cat-card-origin">
+                <a href={genrankCategoryUrl(card.config.key)} target="_blank" rel="noopener noreferrer">
+                  GenRank 원문 보기 <span aria-hidden="true">↗</span>
+                </a>
+                <span className="row-week-tag">· {SNAPSHOT.edition.week}주 측정</span>
+              </p>
               {card.totalPosition !== null ? (
                 <p className="cat-card-pos">
                   {card.totalPosition === 'min'
@@ -421,7 +411,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
                   {line}
                 </p>
               ))}
-            </Link>
+            </div>
           ))}
         </div>
         {placeholder ? (

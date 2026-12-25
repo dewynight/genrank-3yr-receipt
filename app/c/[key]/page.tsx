@@ -12,7 +12,7 @@ import { CONSUMABLES, HORIZON_YEARS, getConsumablesCategory, isPlaceholderData }
 import { curatedMatchesForCategory, getCategoryView } from '@/lib/data';
 import { formatKstDateTime, formatKstTime } from '@/lib/dates';
 import { formatInt, formatScore, formatWon } from '@/lib/format';
-import { computeGapForCategory, formatGapSigned } from '@/lib/gapIndex';
+import { computeGapForCategory, formatGapSigned, formatWonPerScore } from '@/lib/gapIndex';
 import { buildReceiptDescription } from '@/lib/receipt-text';
 import { siteOrigin } from '@/lib/site';
 import { findSnapshotBrand } from '@/lib/snapshot';
@@ -20,6 +20,7 @@ import {
   GENRANK_ATTRIBUTION,
   GENRANK_METHODOLOGY_URL,
   genrankCategoryUrl,
+  genrankEntityUrl,
   genrankQuestionUrl,
   genrankWeekUrl,
 } from '@/lib/urls';
@@ -106,6 +107,8 @@ export default async function CategoryPage({ params }: PageProps) {
       matches: curatedMatchesForCategory(c.key),
     };
   }
+
+  const rankBySlug = new Map(view.rankings.map((r) => [r.slug, r] as const));
 
   const knownSlugs = new Set<string>(view.rankings.map((r) => r.slug));
   for (const r of view.questions.flatMap((q) => q.top)) knownSlugs.add(r.slug);
@@ -269,6 +272,17 @@ export default async function CategoryPage({ params }: PageProps) {
                       {q.model.type ? ` · ${q.model.type}` : ''} · {q.model.consumableName ?? '소모품'} (
                       {q.model.consumableYield ? `${formatInt(q.model.consumableYield)}${q.model.consumableUnit ?? ''}당` : '—'},{' '}
                       {formatInt(q.totalUnits)}회)
+                      {matches[q.model.id] && rankBySlug.get(matches[q.model.id]) ? (
+                        <a
+                          className="row-origin-link"
+                          href={genrankEntityUrl(matches[q.model.id])}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          GenRank {rankBySlug.get(matches[q.model.id])!.rank}위 원문 ↗
+                          <span className="row-week-tag">· {view.weekLabel}</span>
+                        </a>
+                      ) : null}
                     </span>
                   </td>
                   <td className="num">{formatWon(q.bodyPrice)}</td>
@@ -398,6 +412,15 @@ export default async function CategoryPage({ params }: PageProps) {
                     </span>
                     <span className="r-meta">
                       {formatScore(row.score)}점{delta ? ` · ${delta}` : ''}
+                      <a
+                        className="row-origin-link"
+                        href={genrankEntityUrl(row.slug)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        GenRank 원문 보기 ↗
+                        <span className="row-week-tag">· {view.weekLabel} 측정</span>
+                      </a>
                     </span>
                   </li>
                 );
@@ -434,6 +457,15 @@ export default async function CategoryPage({ params }: PageProps) {
                         질문 랭킹 점수 {formatInt(q.score)} · 브랜드 {formatInt(q.brands ?? 0)}곳
                       </span>
                     ) : null}
+                    <a
+                      className="row-origin-link"
+                      href={genrankQuestionUrl(q.slug)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      GenRank 원문 보기 ↗
+                      <span className="row-week-tag">· {view.weekLabel} 측정</span>
+                    </a>
                   </div>
                   {q.top.length > 0 ? (
                     <ol className="q-top">
@@ -444,6 +476,15 @@ export default async function CategoryPage({ params }: PageProps) {
                             {hasBrandPage(t.slug) ? <Link href={`/b/${t.slug}`}>{t.name}</Link> : t.name}
                           </span>
                           {t.live ? <span className="q-live">API v2</span> : null}
+                          <a
+                            className="row-origin-link"
+                            href={genrankEntityUrl(t.slug)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${t.name} GenRank 원문 보기`}
+                          >
+                            원문 ↗
+                          </a>
                         </li>
                       ))}
                     </ol>
@@ -474,6 +515,48 @@ export default async function CategoryPage({ params }: PageProps) {
               ? ` GenRank 순위와 매칭되지 않은 모델(${gap.unmatched.join(', ')})은 지수에서 제외했습니다.`
               : ''}
           </p>
+          <div className="gap-summary-strip">
+            <div>
+              <span className="k">AI 착각 지수 · 측정 주 {view.weekLabel}</span>
+              <strong>{gap.index ?? '—'}</strong>
+              <small>
+                매칭 {gap.matchedCount}/{gap.validCount}종 평균 · 0 = 순위 일치, 100 = 최대 괴리 ·{' '}
+                <a href={genrankCategoryUrl(key)} target="_blank" rel="noopener noreferrer">
+                  GenRank 원문 보기 ↗
+                </a>
+              </small>
+            </div>
+            <div>
+              <span className="k">
+                {gap.savingsBasis === 'ai-first'
+                  ? 'AI 1위 대비 실측 최선 선택 3년 절감액'
+                  : 'GenRank 최상위 매칭 대비 3년 절감액'}
+              </span>
+              <strong>
+                {gap.savingsBasis === 'ai-first'
+                  ? formatWon(gap.savingsVsAiTop)
+                  : gap.savingsBasis === 'top-matched'
+                    ? formatWon(gap.savingsVsTopMatched)
+                    : '—'}
+              </strong>
+              <small>
+                {gap.savingsBasis === 'ai-first' && gap.aiTopRow && gap.cheapest
+                  ? `AI 1위 ${gap.aiTopRow.modelName} ${formatWon(gap.aiTopRow.costTotal)} − 실측 최선 ${gap.cheapest.modelName} ${formatWon(gap.cheapest.costTotal)}`
+                  : gap.savingsBasis === 'top-matched' && gap.aiTopMeasured && gap.cheapest
+                    ? `최상위 매칭 ${gap.aiTopMeasured.modelName} ${formatWon(gap.aiTopMeasured.costTotal)} − 실측 최선 ${gap.cheapest.modelName} ${formatWon(gap.cheapest.costTotal)} (AI 1위 ${gap.aiTop?.name ?? '—'}는 실측 표본 없음)`
+                    : '매칭 모델이 없어 산출하지 않습니다'}
+              </small>
+            </div>
+            <div>
+              <span className="k">AI 점수당 3년 비용 최저</span>
+              <strong>{gap.bestCostPerScore ? formatWonPerScore(gap.bestCostPerScore.costPerScore) : '—'}</strong>
+              <small>
+                {gap.bestCostPerScore
+                  ? `${gap.bestCostPerScore.modelName} · GenRank ${gap.bestCostPerScore.genrankRank}위 ${formatScore(gap.bestCostPerScore.genrankScore)}점`
+                  : 'GenRank와 매칭된 모델 없음'}
+              </small>
+            </div>
+          </div>
           <div className="table-scroll">
             <table className="data-table gap-table">
               <thead>
@@ -490,8 +573,12 @@ export default async function CategoryPage({ params }: PageProps) {
                     괴리
                   </th>
                   <th scope="col" className="num">
-                    AI 괴리 지수
+                    AI 착각 지수
                   </th>
+                  <th scope="col" className="num">
+                    AI 점수당 3년 비용
+                  </th>
+                  <th scope="col">GenRank 원문 · 측정 주</th>
                 </tr>
               </thead>
               <tbody>
@@ -515,6 +602,20 @@ export default async function CategoryPage({ params }: PageProps) {
                     <td className="num">{row.matched ? `${row.genrankRank}위 · ${formatScore(row.genrankScore)}점` : '—'}</td>
                     <td className="num">{formatGapSigned(row.gap)}</td>
                     <td className="num">{row.gapIndex ?? '—'}</td>
+                    <td className="num">{row.matched ? formatWonPerScore(row.costPerScore) : '—'}</td>
+                    <td className="src-cell">
+                      {row.genrankUrl ? (
+                        <a href={row.genrankUrl} target="_blank" rel="noopener noreferrer">
+                          GenRank 원문 보기 ↗
+                          <span className="row-week-tag">· {view.weekLabel} 측정</span>
+                        </a>
+                      ) : (
+                        <a href={genrankCategoryUrl(key)} target="_blank" rel="noopener noreferrer">
+                          카테고리 원문 ↗
+                          <span className="row-week-tag">· {view.weekLabel} 측정</span>
+                        </a>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

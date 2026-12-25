@@ -1,12 +1,33 @@
 import type { CategoryConfig } from '@/lib/categories';
-import { formatInt, formatPercent, formatWon } from '@/lib/format';
+import { formatInt, formatPercent, formatScore, formatWon } from '@/lib/format';
 import { periodLabel, type ModelQuote } from '@/lib/calc';
 import { PRICE_BASIS_LABEL, PRICE_BASIS_SHORT } from '@/lib/copy';
+import { formatGapSigned, formatWonPerScore } from '@/lib/gapIndex';
 import type { ConsumablesCategory } from '@/lib/types';
 
 export interface ReceiptGenrankInfo {
   /** e.g. "종합 6위 · 32.1점" */
   label: string;
+}
+
+/**
+ * v5 primary metrics derived from the GenRank API v2 response (rank / score).
+ * Without the API rank & score these numbers cannot exist — they are printed on the thermal receipt
+ * itself, next to the price-based 3-year total.
+ */
+export interface ReceiptGapMetrics {
+  matched: boolean;
+  genrankRank: number | null;
+  genrankScore: number | null;
+  costRank: number | null;
+  totalCount: number | null;
+  gap: number | null;
+  gapIndex: number | null;
+  costPerScore: number | null;
+  savings: number | null;
+  savingsLabel: string | null;
+  savingsNote: string | null;
+  weekLabel: string | null;
 }
 
 export interface ReceiptPosition {
@@ -26,6 +47,7 @@ export interface ReceiptPaperProps {
   placeholder: boolean;
   genrank?: ReceiptGenrankInfo | null;
   position?: ReceiptPosition | null;
+  gapMetrics?: ReceiptGapMetrics | null;
 }
 
 function hashString(value: string): number {
@@ -114,6 +136,7 @@ export function ReceiptPaper({
   placeholder,
   genrank,
   position = null,
+  gapMetrics = null,
 }: ReceiptPaperProps) {
   const { model } = quote;
   const unit = category.usageUnit ?? '';
@@ -251,6 +274,38 @@ export function ReceiptPaper({
             </div>
           ) : null}
         </div>
+
+        {gapMetrics ? (
+          <>
+            <div className="r-rule" />
+            <section className="r-section r-gap" aria-label="AI 착각 지표">
+              <div className="r-sec-title">AI 착각 지표{gapMetrics.weekLabel ? ` · ${gapMetrics.weekLabel} 측정` : ''}</div>
+              {gapMetrics.matched ? (
+                <>
+                  <LineItem
+                    label="AI 착각 지수"
+                    sub={`GenRank ${gapMetrics.genrankRank ?? '—'}위 → 3년 유지비 ${gapMetrics.costRank ?? '—'}위 (${gapMetrics.totalCount ?? '—'}종 중) · 괴리 ${formatGapSigned(gapMetrics.gap)}`}
+                    value={`${gapMetrics.gapIndex ?? '—'}`}
+                  />
+                  <LineItem
+                    label="AI 점수당 3년 비용"
+                    sub={`3년 총액 ÷ GenRank ${formatScore(gapMetrics.genrankScore)}점`}
+                    value={formatWonPerScore(gapMetrics.costPerScore)}
+                  />
+                </>
+              ) : (
+                <div className="r-item-sub">GenRank 상위 30위 밖 — AI 착각 지수 계산 제외</div>
+              )}
+              {gapMetrics.savings !== null && gapMetrics.savingsLabel ? (
+                <LineItem
+                  label={gapMetrics.savingsLabel}
+                  sub={gapMetrics.savingsNote}
+                  value={formatWon(gapMetrics.savings)}
+                />
+              ) : null}
+            </section>
+          </>
+        ) : null}
 
         <div className="r-rule" />
 

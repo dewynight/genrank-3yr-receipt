@@ -17,7 +17,7 @@ import { PRICE_BASIS_LABEL } from '@/lib/copy';
 import type { CategoryView } from '@/lib/data';
 import { formatKstDateTime, formatKstTime, kstTodayIso } from '@/lib/dates';
 import { formatInt, formatScore, formatWon } from '@/lib/format';
-import { computeGapForCategory, formatGapSigned } from '@/lib/gapIndex';
+import { computeGapForCategory, formatGapSigned, receiptGapMetricsFor } from '@/lib/gapIndex';
 import { buildReplacementIcs, downloadIcs } from '@/lib/ics';
 import { normalizeName, rankEntityNote } from '@/lib/match';
 import { getPurchaseLink } from '@/lib/purchase-links';
@@ -101,6 +101,7 @@ export function ReceiptCalculator({
       : {},
   );
   const [loadingCat, setLoadingCat] = useState<string | null>(null);
+  const [slowCat, setSlowCat] = useState<string | null>(null);
   const [docOnlyMap, setDocOnlyMap] = useState<Record<string, boolean>>({});
   const [shareOpen, setShareOpen] = useState(false);
   const [shareData, setShareData] = useState<{ url: string; summary: string; ogUrl: string } | null>(null);
@@ -170,11 +171,22 @@ export function ReceiptCalculator({
   }, [view]);
 
   // Lazily load another category's GenRank view when switching tabs on the home page.
+  // Slow response → skeleton after 3.5s, hard timeout after 8s → fallback error card with retry
+  // (the price / 3-year receipt side keeps working with local data).
   useEffect(() => {
     if (viewMap[catKey] !== undefined) return;
     let cancelled = false;
     setLoadingCat(catKey);
-    fetch(`/api/category/${encodeURIComponent(catKey)}`, { headers: { Accept: 'application/json' } })
+    setSlowCat(null);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+    const slowId = window.setTimeout(() => {
+      if (!cancelled) setSlowCat(catKey);
+    }, 3500);
+    fetch(`/api/category/${encodeURIComponent(catKey)}`, {
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { view?: CategoryView } | null) => {
         if (cancelled) return;
@@ -184,10 +196,18 @@ export function ReceiptCalculator({
         if (!cancelled) setViewMap((prev) => ({ ...prev, [catKey]: null }));
       })
       .finally(() => {
-        if (!cancelled) setLoadingCat(null);
+        window.clearTimeout(timeoutId);
+        window.clearTimeout(slowId);
+        if (!cancelled) {
+          setLoadingCat(null);
+          setSlowCat(null);
+        }
       });
     return () => {
       cancelled = true;
+      window.clearTimeout(timeoutId);
+      window.clearTimeout(slowId);
+      controller.abort();
     };
   }, [catKey, viewMap, reloadToken]);
 
@@ -264,6 +284,12 @@ export function ReceiptCalculator({
     if (gapSummary) for (const row of gapSummary.rows) map.set(row.modelId, row);
     return map;
   }, [gapSummary]);
+
+  // v5 primary metrics printed on the receipt itself (AI 착각 지수 · 점수당 비용 · 절감액).
+  const receiptGapMetrics = useMemo(
+    () => (gapSummary ? receiptGapMetricsFor(gapSummary, selectedQuote?.model.id ?? '') : null),
+    [gapSummary, selectedQuote?.model.id],
+  );
 
   const setModel = useCallback(
     (id: string) => {
@@ -454,15 +480,28 @@ export function ReceiptCalculator({
               <p>
                 <strong>GenRank 순위 데이터를 불러오지 못했습니다.</strong>
               </p>
-              <p>가격·소모품 3년 계산과 영수증은 그대로 사용할 수 있습니다. 잠시 후 다시 시도해 보세요.</p>
+              <p>
+                응답이 없거나 8초 안에 오지 않아 GenRank 부분만 표시하지 못했습니다. 가격·소모품 3년 계산과 영수증은 그대로
+                사용할 수 있습니다. 잠시 후 다시 시도해 보세요.
+              </p>
               <button type="button" className="btn-paper btn-sm" onClick={retryView}>
                 다시 시도
               </button>
             </div>
           ) : loadingCat === catKey ? (
-            <p className="notice-line" role="status">
-              GenRank 순위를 불러오는 중…
-            </p>
+            <div className="notice-line" role="status" aria-live="polite" aria-busy="true">
+              <span>GenRank 순위를 불러오는 중… (보통 1~2초, 최대 8초 후 스냅샷·오류 안내로 전환)</span>
+              <div className="gap-skeleton" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </div>
+              {slowCat === catKey ? (
+                <p className="slow-hint">
+                  응답이 평소보다 느립니다. 8초가 지나면 가격·영수증은 그대로 두고 GenRank 부분만 다시 시도 안내로 바뀝니다.
+                </p>
+              ) : null}
+            </div>
           ) : null}
           {view ? (
             <p className="freshness-line" role="note">
@@ -712,6 +751,7 @@ export function ReceiptCalculator({
               placeholder={datasetPlaceholder}
               genrank={selectedRankLabel ? { label: selectedRankLabel } : null}
               position={receiptPosition}
+              gapMetrics={receiptGapMetrics}
             />
           </div>
 

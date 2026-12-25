@@ -11,6 +11,7 @@ import { CONSUMABLES, HORIZON_YEARS, isPlaceholderData } from '@/lib/consumables
 import { getBrandView } from '@/lib/data';
 import { checkEntityIdParam } from '@/lib/entityId';
 import { formatInt, formatScore, formatWon } from '@/lib/format';
+import { computeGapForCategory, receiptGapMetricsFor } from '@/lib/gapIndex';
 import { rankEntityNote } from '@/lib/match';
 import { buildOgCardUrl } from '@/lib/og';
 import { buildReceiptSummary } from '@/lib/receipt-text';
@@ -95,6 +96,27 @@ export default async function BrandPage({ params }: PageProps) {
         view,
       })
     : null;
+
+  // v5 primary metrics from the GenRank API response (rank · score) for the receipt on this page.
+  const gapSummary = consumablesCategory
+    ? computeGapForCategory({
+        config,
+        category: consumablesCategory,
+        rankings: view.rankings,
+        usage,
+        period,
+        years: HORIZON_YEARS,
+        meta: {
+          weekLabel: view.weekLabel,
+          weekStart: view.weekStart,
+          source: view.rankingsSource,
+          partialDegraded: view.partialDegraded,
+          fetchedAt: view.fetchedAt,
+          nextRefreshAt: view.nextRefreshAt,
+        },
+      })
+    : null;
+  const receiptGapMetrics = curated && gapSummary ? receiptGapMetricsFor(gapSummary, curated.modelId) : null;
 
   const canonicalPath = `/b/${encodeURIComponent(brand.slug)}`;
   const receiptRankNote = curated
@@ -345,11 +367,16 @@ export default async function BrandPage({ params }: PageProps) {
                       <span className="q-badge" style={{ borderColor: 'var(--rule-strong)', color: 'var(--ink-soft)' }}>
                         {q.rank}위
                       </span>
-                      <span className="q-text">
-                        <a href={genrankQuestionUrl(q.slug)} target="_blank" rel="noopener noreferrer">
-                          {q.text} <span aria-hidden="true">↗</span>
-                        </a>
-                      </span>
+                      <span className="q-text">{q.text}</span>
+                      <a
+                        className="row-origin-link"
+                        href={genrankQuestionUrl(q.slug)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        GenRank 원문 보기 ↗
+                        <span className="row-week-tag">· {view.weekLabel} 측정</span>
+                      </a>
                     </div>
                   </li>
                 ))}
@@ -448,6 +475,7 @@ export default async function BrandPage({ params }: PageProps) {
                   genrank={{
                     label: `종합 ${brand.rank}위 · ${formatScore(brand.score)}점${receiptRankNote ? ` (${receiptRankNote})` : ''}`,
                   }}
+                  gapMetrics={receiptGapMetrics}
                 />
               </div>
               <BrandShelfActions
