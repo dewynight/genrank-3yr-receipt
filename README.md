@@ -1,5 +1,10 @@
 # 3년 진짜 영수증 — AI 추천 1위는, 3년 영수증에선 최고액이었다
 
+<p align="center">
+  <img src="docs/screenshots/desktop-1440-home-top.png" alt="1440×900 데스크톱 홈 첫 화면 — 히어로·누가 언제 여는가·첫 화면 바로가기·AI 착각 지수 역전 경보" width="860" /><br />
+  <img src="docs/screenshots/mobile-390-home-top.png" alt="390×844 모바일 홈 첫 화면(fold) — 내 선반에 담기·교체 주기 .ics 알림 받기·AI 착각 지수" width="240" />
+</p>
+
 GenRank 개발 트랙 0612 · **본체 가격만 보면 놓치는 3년 소모품 비용**(잉크·캡슐·필터·칫솔모·먼지봉투)을
 GenRank.com 주간 AI 추천 순위·점수와 공식몰 실측 가격으로 계산해 **열전사 영수증**으로 보여 주는 Next.js 16 App Router 웹앱입니다.
 
@@ -559,18 +564,22 @@ v4.1 AI 심사 **54.1 / 80** 의 감점 6가지(디자인과 만듦새 4.8 · �
 ### 12-5. 검색 노출 — 페이지별 title · description · og:image 실제 출력 (검색 노출 대응)
 
 `/c/[key]`·`/b/[id]` 모두 `generateMetadata`에서 고유 `title`·`description`·`og:image`·`canonical`을 동적으로 생성합니다.
-(아래는 라이브 `https://genrank-3yr-receipt.vercel.app` HTML에서 확인한 실제 값 — 2026-12-26 배포 후 재확인)
+아래는 **라이브 `https://genrank-3yr-receipt.vercel.app` HTML에서 확인한 실제 값**(2026-12-26, v5 배포 커밋 `87d8831`)입니다.
 
-| 페이지 URL | `<title>` | `og:image` |
+| 페이지 URL | `<title>` (og:title 동일) | `og:image` (1200×630 PNG) |
 |---|---|---|
-| `/` | `3년 진짜 영수증 — …` (기본 계산 상태) | `/api/og?mode=receipt&cat=<key>&model=<id>&usage=<n>` (1200×630) |
+| `/` (기본: 프린터 · 캐논 · 월 100장) | `캐논 SELPHY CP1500 3년 총액 1,446,660원 (본체의 7.7배) \| 3년 진짜 영수증` | `/api/og?mode=receipt&cat=products-electronics-printers&model=canon-selphy-cp1500&usage=100` |
+| `/?cat=products-home-coffee-machines` | 해당 상태 영수증 제목 (예: `네스카페 돌체구스토 지니오 S 쉐어 3년 총액 1,097,030원 (본체의 13.7배)`) | `/api/og?mode=receipt&cat=products-home-coffee-machines&model=dolce-gusto-genio-s&usage=2` |
 | `/c/products-electronics-printers` | `프린터·스캐너 3년 소모품 영수증 — 4개 모델 3년 총액 비교 \| 3년 진짜 영수증` | `/api/og?mode=receipt&cat=products-electronics-printers&model=canon-selphy-cp1500&usage=100` |
 | `/c/products-home-coffee-machines` | `커피머신 3년 소모품 영수증 — 4개 모델 3년 총액 비교 \| 3년 진짜 영수증` | `/api/og?mode=receipt&cat=products-home-coffee-machines&model=dolce-gusto-genio-s&usage=2` |
 | `/b/캐논-selphy-cp1500` | `캐논 SELPHY CP1500 — GenRank 프린터·스캐너 1위 · 3년 총액 1,446,660원 \| 3년 진짜 영수증` | `/api/og?mode=receipt&cat=products-electronics-printers&model=canon-selphy-cp1500&usage=100` |
-| `/b/코웨이` (실측 표본 없는 브랜드) | `<브랜드> — GenRank <카테고리> <순위>위 <점수>점 \| 3년 진짜 영수증` | `/api/og?title=<브랜드>&sub=<카테고리 순위·점수·측정 주·Source: GenRank.com>` (브랜드 카드) |
+| `/b/코웨이` (실측 표본 없는 브랜드) | `코웨이 — GenRank 정수기 1위 108.2점 \| 3년 진짜 영수증` | `/api/og?title=코웨이&sub=정수기 GenRank 1위/281곳 · 108.2점 · 2026-52주 · Source: GenRank.com` (브랜드 카드) |
 
-- 카테고리별 `description` 예(프린터): `캐논 SELPHY CP1500 프린터·스캐너 3년 진짜 영수증. 본체 189,000원 + 3년 소모품 1,257,660원 = 3년 총액 1,446,660원 (본체의 7.7배). 월 100장 기준. GenRank 카테고리 종합 1위… Source: GenRank.com`
-- 브랜드별 `description` 예(캐논): `캐논 SELPHY CP1500 3년 진짜 영수증: 본체 189,000원 + 3년 소모품 1,257,660원 = 3년 총액 1,446,660원 (본체의 7.7배). 월 100장 기준. GenRank.com 프린터·스캐너 1위/263곳 · 2026-52주. Source: GenRank.com`
+- 라이브 `description` 예(프린터 `/c`·`/`): `캐논 SELPHY CP1500 프린터·스캐너 3년 진짜 영수증. 본체 189,000원 + 3년 소모품 1,257,660원 = 3년 총액 1,446,660원 (본체의 7.7배). 월 100장 기준. GenRank 카테고리 종합 1위(전체 질문 합산) 캐논 SELPHY CP1500, 유지비를 물으면 엡손 에코탱크 L3256. Source: GenRank.com`
+- 라이브 `description` 예(커피머신 `/c`): `네스카페 돌체구스토 지니오 S 쉐어 커피머신 3년 진짜 영수증. 본체 79,900원 + 3년 소모품 1,017,130원 = 3년 총액 1,097,030원 (본체의 13.7배). 하루 2잔 기준. GenRank 카테고리 종합 1위(전체 질문 합산) Br…`
+- 라이브 `description` 예(브랜드 `/b/캐논-selphy-cp1500`): `캐논 SELPHY CP1500 3년 진짜 영수증: 본체 189,000원 + 3년 소모품 1,257,660원 = 3년 총액 1,446,660원 (본체의 7.7배). 월 100장 기준. GenRank.com 프린터·스캐너 1위/263곳 · 2026-52주. Source: GenRank.com`
+- 라이브 `description` 예(브랜드 `/b/코웨이`): `코웨이 — GenRank.com 정수기 종합 1위/281곳 · 108.2점 (2026-52주). 정수기 3년 소모품 비용과 함께 살펴보세요. Source: GenRank.com`
+- canonical·og:url: `/` → `https://genrank-3yr-receipt.vercel.app`, `/c/products-electronics-printers` → `…/c/products-electronics-printers`, `/b/캐논-selphy-cp1500` → `…/b/%EC%BA%90%EB%85%BC-selphy-cp1500` (각 URL 자체).
 - 홈은 `?cat=&model=&usage=`(비기본 상태)마다 `alternates.canonical`·OG가 그 상태의 영수증으로 바뀝니다. `sitemap.xml` 36개 URL(홈·카테고리 6·브랜드 29) + `robots.txt` 허용.
 
 ### 12-6. 모바일·반응형 디자인 검증 (디자인과 만듦새 대응)
@@ -608,7 +617,25 @@ v4.1 AI 심사 **54.1 / 80** 의 감점 6가지(디자인과 만듦새 4.8 · �
 
 **v5 콘솔 에러 0 · 페이지 에러 0** (모바일 홈·카테고리 / 데스크톱 홈·카테고리 / 느린 응답 테스트).
 
-**스크린샷 (`docs/screenshots/`, 라이브 `https://genrank-3yr-receipt.vercel.app` 캡처)** — 390×844 모바일·1440×900 데스크톱:
+**라이브 스크린샷 — 390×844 모바일** (`docs/screenshots/`)
+
+| 홈 첫 화면(fold) | AI 착각 지수 역전 보드 | 열전사 영수증 본문(AI 착각 지표) |
+|---|---|---|
+| <img src="docs/screenshots/mobile-390-home-top.png" alt="390×844 모바일 홈 첫 화면" width="250" /> | <img src="docs/screenshots/mobile-390-gap-board.png" alt="390×844 모바일 AI 착각 지수 역전 보드" width="250" /> | <img src="docs/screenshots/mobile-390-receipt.png" alt="390×844 모바일 3년 영수증 본문" width="250" /> |
+| **내 선반(담은 가전 1개)** | **카테고리 페이지 상단** | **카테고리 AI 착각 지수 표** |
+| <img src="docs/screenshots/mobile-390-shelf.png" alt="390×844 모바일 내 선반" width="250" /> | <img src="docs/screenshots/mobile-390-category-printers.png" alt="390×844 모바일 카테고리 페이지" width="250" /> | <img src="docs/screenshots/mobile-390-category-gap.png" alt="390×844 모바일 카테고리 AI 착각 지수 표" width="250" /> |
+
+**라이브 스크린샷 — 1440×900 데스크톱** (`docs/screenshots/`)
+
+![1440×900 데스크톱 홈 첫 화면](docs/screenshots/desktop-1440-home-top.png)
+
+![1440×900 AI 착각 지수 역전 보드](docs/screenshots/desktop-1440-gap-board.png)
+
+| 홈 영수증 패널(AI 착각 지표) | 내 선반 | 카테고리 페이지 | 카테고리 AI 착각 지수 표 |
+|---|---|---|---|
+| <img src="docs/screenshots/desktop-1440-receipt.png" alt="1440×900 홈 영수증 패널" width="420" /> | <img src="docs/screenshots/desktop-1440-shelf.png" alt="1440×900 내 선반" width="420" /> | <img src="docs/screenshots/desktop-1440-category-printers.png" alt="1440×900 카테고리 페이지" width="420" /> | <img src="docs/screenshots/desktop-1440-category-gap-table.png" alt="1440×900 카테고리 AI 착각 지수 표" width="420" /> |
+
+**스크린샷 파일 목록 (`docs/screenshots/`, 라이브 `https://genrank-3yr-receipt.vercel.app` 캡처, 12장)**
 
 | 파일 | 내용 |
 |---|---|
@@ -617,6 +644,7 @@ v4.1 AI 심사 **54.1 / 80** 의 감점 6가지(디자인과 만듦새 4.8 · �
 | `docs/screenshots/mobile-390-receipt.png` | 390×844 홈 열전사 영수증 본문(AI 착각 지표 포함) |
 | `docs/screenshots/mobile-390-shelf.png` | 390×844 내 선반(담은 가전 1개) |
 | `docs/screenshots/mobile-390-category-printers.png` | 390×844 카테고리 페이지 상단 |
+| `docs/screenshots/mobile-390-category-gap.png` | 390×844 카테고리 AI 착각 지수 요약·표 |
 | `docs/screenshots/desktop-1440-home-top.png` | 1440×900 홈 첫 화면(fold): 히어로·바로가기·요약 헤더·역전 티켓 첫 줄 |
 | `docs/screenshots/desktop-1440-gap-board.png` | 1440×900 AI 착각 지수 역전 보드 전체(티켓 6장) |
 | `docs/screenshots/desktop-1440-receipt.png` | 1440×900 홈 영수증 패널(AI 착각 지표 섹션) |
@@ -655,3 +683,20 @@ Playwright 지연 주입 테스트(로컬 mock, `/api/category/products-home-cof
   - 1440×900: overflow **0px**, 티켓 3열 정렬(top 동일 706px), 데스크톱 홈·카테고리 콘솔 에러 0.
   - 느린 응답 시나리오: 로딩 스켈레톤 → 3.5초 `slow-hint` → 8초 타임아웃 → 실패 안내 + `다시 시도` + 영수증 유지 확인.
 - **라이브 검증(배포 후)**: 12-9 참고.
+
+### 12-9. 라이브 배포 · 검증 (2026-12-26)
+
+- GitHub `main`: **`87d8831`** (v5 코드 + README) → Vercel 프로덕션 배포 성공 (`success / Vercel`, https://vercel.com/dewynight/genrank-3yr-receipt/6aj6XsEjm3bDq7Ms4oCaLLfPLjP2) → 스크린샷·문서 커밋 `__SHA2__` 재배포 성공.
+- **HTTP 200**: `/` (0.88s) · `/c/products-electronics-printers` · `/c/products-home-coffee-machines` · `/api/og` (1200×630 PNG, 2.6s) · `/api/gap-index` · `/api/category/products-electronics-printers` · `/sitemap.xml` · `/robots.txt` · `/b/캐논-selphy-cp1500` · `/b/코웨이`.
+- **비밀값 노출 0**: 라이브 홈·카테고리·브랜드 HTML에서 `grk_` 0건 · `GENRANK_API_KEY` 0건, 홈 JS 번들 11개에서도 `grk_` · `GENRANK_API_KEY` · `Bearer ` 0건.
+- **라이브 상태**: `측정 주 2026-52주` · `API v2 6/6 · 스냅샷 0/6 · 매칭 모델 19/21` · `API 캐시 갱신 2026-12-26 07:03 KST · 다음 갱신 예정 08:03 KST` · 계산기 대조 카드 `API v2 · 일부 스냅샷`(questions/history 일부 응답 없음 → 같은 주차 스냅샷, v4.1과 동일한 정직 표기).
+- **`/api/gap-index` 실응답**: `summary.aiTopHeaviestCategoryCount 3` · `savingsVsAiTopTotal 2,651,060` · `savingsVsTopMatchedTotal 2,884,480` · `aiTopMatchedCount 3` · 카테고리별 `aiGapIndex` [프린터 100, 커피머신 83, 정수기 75, 공기청정기 100, 청소기 100, 구강케어 100] · `costPerScore` 캐논 22,646 · Breville 21,497 · 필립스 3,553 · 브라더 DCP-T536DW 7,609 · 브리타 5,690 · 삼성 블루스카이 13,441 · LG 코드제로 A5 13,844 · 모든 매칭 행 `genrankUrl` 존재(19/19).
+- **라이브 Playwright (390×844 · 1440×900)**:
+  - 가로 오버플로 **0px** — 390×844 홈(스크롤 전·후)·카테고리(390−390), 1440×900 홈·카테고리(1440−1440). 콘솔 에러 0 · 페이지 에러 0.
+  - 390×844 fold: 바로가기 카드 **top 422px / bottom 569px**, 두 버튼(top 439–474 · 513–548) 모두 fold 안, 이어서 `AI 착각 지수 — … 역전 경보` 제목 **616–680px** (모바일 하단 바는 약 723px부터). 역전 티켓 6장(`캐논 SELPHY CP1500 1위→3년 총액 4위 1,446,660원`).
+  - 1440×900: 바로가기 **330–396px**, `AI 착각 지수` 제목 **465–508px**, 역전 티켓 첫 줄 **706px** · 티켓 3열 같은 y(706/706/706).
+  - 라이브 바로가기 동작: `선반에 담기` → `선반에 담김 ✓` · localStorage `genrank-3yr-shelf-v1` 1개 저장 · 안내 `「캐논 SELPHY CP1500」을(를) 내 선반에 담았습니다. 구매일 2026-12-26.` / `.ics 알림 받기` → `genrank3yr-reminder-canon-selphy-cp1500.ics` (`RRULE:FREQ=DAILY;INTERVAL=33;COUNT=33` · `VALARM` · CRLF).
+  - 라이브 영수증 `AI 착각 지표 · 2026-52주 측정`: 착각 지수 **100** · `GenRank 1위 → 3년 유지비 4위 (4종 중) · 괴리 +3` · AI 점수당 3년 비용 `22,646원/점`(3년 총액 ÷ GenRank 63.8812점) · AI 1위 대비 절감액 `1,151,760원`.
+  - 라이브 카테고리(`/c/products-electronics-printers`): `.row-origin-link` **34개**, `2026-52주 측정` 태그 23개, AI 착각 지수 표 4행 모두 `GenRank 원문 보기 ↗`(`/ko-kr/e/<slug>`), 요약 3칸(지수 100 · 절감액 1,151,760원 · 점수당 비용 최저 7,609원/점).
+  - 메타 태그 실값: 12-5 표 참조.
+- 구매 링크 21개 재조회(2026-12-26): 20개 HTTP 200, 다이슨 1개는 Cloudflare 자동 요청 차단(403) — v4.1 `data/purchase-links.json` 그대로(링크 생성·변경 없음).

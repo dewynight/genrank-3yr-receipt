@@ -1,8 +1,8 @@
 import type { CategoryConfig } from '@/lib/categories';
-import { formatInt, formatPercent, formatScore, formatWon } from '@/lib/format';
+import { formatInt, formatPercent, formatWon } from '@/lib/format';
 import { periodLabel, type ModelQuote } from '@/lib/calc';
 import { PRICE_BASIS_LABEL, PRICE_BASIS_SHORT } from '@/lib/copy';
-import { formatGapSigned, formatWonPerScore } from '@/lib/gapIndex';
+import { formatGapSigned, formatScorePrecise, formatWonPerScore } from '@/lib/gapIndex';
 import type { ConsumablesCategory } from '@/lib/types';
 
 export interface ReceiptGenrankInfo {
@@ -289,7 +289,7 @@ export function ReceiptPaper({
                   />
                   <LineItem
                     label="AI 점수당 3년 비용"
-                    sub={`3년 총액 ÷ GenRank ${formatScore(gapMetrics.genrankScore)}점`}
+                    sub={`3년 총액 ÷ GenRank ${formatScorePrecise(gapMetrics.genrankScore)}점`}
                     value={formatWonPerScore(gapMetrics.costPerScore)}
                   />
                 </>

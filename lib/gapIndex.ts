@@ -321,6 +321,13 @@ export function formatGapSigned(gap: number | null | undefined): string {
   return '0';
 }
 
+/** GenRank 점수(실수)를 최대 4자리까지 보여 — "3년 총액 ÷ 점수" 계산을 그대로 재현할 수 있게. */
+export function formatScorePrecise(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—';
+  const rounded = Number(value.toFixed(4));
+  return rounded.toLocaleString('en-US', { maximumFractionDigits: 4 });
+}
+
 /** "22,646원/점" — AI 추천 점수당 3년 비용. */
 export function formatWonPerScore(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—';
