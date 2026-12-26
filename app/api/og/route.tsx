@@ -7,6 +7,7 @@ import { quoteModel } from '@/lib/calc';
 import { CATEGORY_CONFIGS, DEFAULT_CATEGORY_KEY, getCategoryConfig, type CategoryConfig } from '@/lib/categories';
 import { HORIZON_YEARS, getConsumablesCategory, isPlaceholderData } from '@/lib/consumables';
 import { formatInt, formatScore, formatWon } from '@/lib/format';
+import { computeReversal, reversalText } from '@/lib/reversal';
 import { SNAPSHOT, getSnapshotCategory } from '@/lib/snapshot';
 import type { ConsumablesCategory } from '@/lib/types';
 import { resolveUsage } from '@/lib/ui-state';
@@ -92,6 +93,8 @@ interface OgReceiptState {
   flipped: boolean;
   placeholder: boolean;
   invalidRequest: boolean;
+  /** v7 역전 시점 line (continuous usage basis), null when not calculable. */
+  reversalLine: string | null;
 }
 
 function resolveReceiptState(params: URLSearchParams): OgReceiptState {
@@ -125,6 +128,8 @@ function resolveReceiptState(params: URLSearchParams): OgReceiptState {
     !quote.valid;
 
   const flipped = Boolean(overall && valueTop && overall.name !== valueTop.name);
+  const quotes = category.models.map((m) => quoteModel(m, usage, period, HORIZON_YEARS));
+  const reversal = computeReversal(quotes, model.id, usage, period, HORIZON_YEARS);
 
   return {
     config,
@@ -140,6 +145,7 @@ function resolveReceiptState(params: URLSearchParams): OgReceiptState {
     flipped,
     placeholder: isPlaceholderData() || model.verified === false,
     invalidRequest,
+    reversalLine: reversal ? reversalText(reversal).line : null,
   };
 }
 
@@ -299,6 +305,9 @@ function ReceiptCard({ state, fonts }: { state: OgReceiptState; fonts: OgFont[] 
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', fontSize: 10, color: '#666666', marginTop: 10, lineHeight: 1.55 }}>
+          {state.reversalLine ? (
+            <div style={{ color: '#111111' }}>{`· 역전 시점: ${clean(state.reversalLine, 74, '')}`}</div>
+          ) : null}
           <div>· 제조사 공식몰·공식 판매처 표시가, 쿠폰·할인 제외 · Source: GenRank.com</div>
           <div>{`· ${clean(model.assumption, 80, '표준 사용량 가정')}`}</div>
         </div>

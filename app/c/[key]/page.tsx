@@ -10,7 +10,7 @@ import { CATEGORY_CONFIGS, getCategoryConfig } from '@/lib/categories';
 import { PRICE_BASIS_LABEL } from '@/lib/copy';
 import { CONSUMABLES, HORIZON_YEARS, getConsumablesCategory, isPlaceholderData } from '@/lib/consumables';
 import { curatedMatchesForCategory, getCategoryView } from '@/lib/data';
-import { formatKstDateTime, formatKstTime } from '@/lib/dates';
+import { editionWeekLabel, formatKstDateTime, formatKstTime } from '@/lib/dates';
 import { formatInt, formatScore, formatWon } from '@/lib/format';
 import { computeGapForCategory, formatGapSigned, formatWonPerScore } from '@/lib/gapIndex';
 import { buildReceiptDescription } from '@/lib/receipt-text';
@@ -25,6 +25,7 @@ import {
   genrankWeekUrl,
 } from '@/lib/urls';
 import { buildOgReceiptUrl, resolveModelId, resolveUsage } from '@/lib/ui-state';
+import { summarizeWeekly } from '@/lib/weekly';
 
 export const revalidate = 3600;
 export const dynamicParams = false;
@@ -136,6 +137,16 @@ export default async function CategoryPage({ params }: PageProps) {
       fetchedAt: view.fetchedAt,
       nextRefreshAt: view.nextRefreshAt,
     },
+  });
+
+  // v7 — weekly rank movement (only real API previous_rank; honest baseline for snapshot).
+  const weekly = summarizeWeekly({
+    rankings: view.rankings.map((r) => ({ slug: r.slug, name: r.name, rank: r.rank, previousRank: r.previousRank })),
+    weekLabel: view.weekLabel,
+    weekStart: view.weekStart,
+    previousWeekLabel: editionWeekLabel(view.previousWeek),
+    source: view.rankingsSource,
+    matchedSlugs: gap.rows.map((r) => r.genrankSlug).filter((v): v is string => Boolean(v)),
   });
 
   const jsonLd = {
@@ -389,6 +400,7 @@ export default async function CategoryPage({ params }: PageProps) {
             {view.weekLabel} · {view.weekStart} 에디션 · v{view.methodologyVersion} · {GENRANK_ATTRIBUTION}
           </span>
         </div>
+        {weekly.headline ? <p className="weekly-line">{weekly.headline}</p> : null}
         {view.degraded && view.notice ? (
           <p className="notice-line" role="status">
             {view.notice}
@@ -448,9 +460,9 @@ export default async function CategoryPage({ params }: PageProps) {
                   <div className="q-head">
                     {q.isValue ? <span className="q-badge">{config.valueTag}</span> : null}
                     <span className="q-text">
-                      <a href={genrankQuestionUrl(q.slug)} target="_blank" rel="noopener noreferrer">
-                        {q.text} <span aria-hidden="true">↗</span>
-                      </a>
+                      <Link href={`/q/${q.slug}`} className="q-page-link">
+                        {q.text} <span aria-hidden="true">→</span>
+                      </Link>
                     </span>
                     {q.score !== null ? (
                       <span className="q-meta">

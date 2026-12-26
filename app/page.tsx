@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { JsonLd } from '@/components/JsonLd';
 import { ReceiptCalculator, type CategoryBundle } from '@/components/ReceiptCalculator';
 import { ReversalList } from '@/components/ReversalList';
-import { ShelfSection } from '@/components/ShelfSection';
+import { ShelfSection, type ShelfWeeklyCategory } from '@/components/ShelfSection';
 import { quoteModel } from '@/lib/calc';
 import { CATEGORY_CONFIGS, DEFAULT_CATEGORY_KEY, getCategoryConfig, type CategoryConfig } from '@/lib/categories';
 import { PRICE_BASIS_LABEL } from '@/lib/copy';
@@ -166,6 +166,32 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   const gapData = await loadGapBoard();
   const gapCategories = gapData.categories;
   const gapBoard = gapData.board;
+  // v7 — weekly rank movement per category (real API previous_rank; honest baseline when snapshot).
+  const shelfWeekly: Record<string, ShelfWeeklyCategory> = {};
+  for (const c of gapCategories) {
+    shelfWeekly[c.key] = {
+      weekLabel: c.weekLabel,
+      weekStart: c.weekStart,
+      previousWeekLabel: c.previousWeekLabel,
+      nextWeekStart: c.nextWeekStart,
+      source: c.source,
+      rankings: c.rankings,
+    };
+  }
+  const questionGroups = SNAPSHOT.categories.map((c) => {
+    const config = getCategoryConfig(c.key);
+    return {
+      key: c.key,
+      label: config?.fullLabel ?? c.name,
+      questions: c.questions.map((q) => ({
+        slug: q.slug,
+        text: q.text,
+        isValue: q.slug === config?.valueQuestionSlug,
+        top1: q.top[0]?.name ?? null,
+      })),
+    };
+  });
+  const totalQuestions = questionGroups.reduce((n, g) => n + g.questions.length, 0);
 
   const bundles: Record<string, CategoryBundle> = {};
   for (const c of CATEGORY_CONFIGS) {
@@ -234,7 +260,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
         <ReversalList categories={gapCategories} board={gapBoard} />
       </ReceiptCalculator>
 
-      <ShelfSection />
+      <ShelfSection weekly={shelfWeekly} />
 
       <section className="section" id="categories" aria-labelledby="categories-title">
         <div className="section-head">
@@ -280,6 +306,37 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
             현재 표시되는 가격은 예시(검증 대기) 값입니다. 공식 판매처 실측 가격 데이터가 반영되면 같은 스키마로 자동 교체됩니다.
           </p>
         ) : null}
+      </section>
+
+      <section className="section q-index-section" id="questions" aria-labelledby="questions-title">
+        <div className="section-head">
+          <h2 className="section-title" id="questions-title">
+            질문별 3년 영수증
+          </h2>
+          <p className="section-lede">
+            GenRank.com 한국 인덱스 공개 페이지({SNAPSHOT.edition.week}주 · {SNAPSHOT.edition.weekStart} 에디션)에 실린 질문{' '}
+            {totalQuestions}개마다 따로 열리는 페이지가 있습니다. 질문을 누르면 그 질문의 AI 상위 3곳과 해당 브랜드·모델의 3년
+            영수증, GenRank.com 원문 링크를 함께 볼 수 있습니다.
+          </p>
+        </div>
+        <div className="q-index">
+          {questionGroups.map((g) => (
+            <div className="q-index-group" key={g.key}>
+              <h3 className="q-index-cat">
+                <Link href={`/c/${g.key}`}>{g.label}</Link>
+                <span className="q-index-count">{g.questions.length}개 질문</span>
+              </h3>
+              <ul className="q-index-list">
+                {g.questions.map((q) => (
+                  <li key={q.slug} className={q.isValue ? 'is-value' : undefined}>
+                    <Link href={`/q/${q.slug}`}>{q.text}</Link>
+                    {q.top1 ? <span className="q-index-top">{q.top1} 1위</span> : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="section method-section" id="method" aria-labelledby="method-title">

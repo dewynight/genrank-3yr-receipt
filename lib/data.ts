@@ -17,6 +17,7 @@ import {
   getQuestionHistory,
   getCooldown,
 } from './genrank';
+import { editionWeekLabel } from './dates';
 import { findRankingForModel, sameName } from './match';
 import { SNAPSHOT, findSnapshotBrand, getSnapshotCategory } from './snapshot';
 import { quoteModel, type ModelQuote } from './calc';
@@ -65,6 +66,8 @@ export interface CategoryView {
   questionCount: number;
   weekStart: string;
   weekLabel: string;
+  /** week_start of the previous kept edition (API previous_week); null for the snapshot fallback. */
+  previousWeek: string | null;
   methodologyVersion: string;
   capturedAt: string;
   rankings: RankingView[];
@@ -245,6 +248,7 @@ function snapshotView(key: string, reason: string): CategoryView | null {
     questionCount: snap.questionCount,
     weekStart: SNAPSHOT.edition.weekStart,
     weekLabel: `${SNAPSHOT.edition.week}주`,
+    previousWeek: null,
     methodologyVersion: SNAPSHOT.edition.methodologyVersion,
     capturedAt: SNAPSHOT.capturedAt,
     rankings,
@@ -267,7 +271,7 @@ function snapshotView(key: string, reason: string): CategoryView | null {
 export function weekLabelFor(weekStart: string | null | undefined): string {
   if (!weekStart) return `${SNAPSHOT.edition.week}주`;
   if (weekStart === SNAPSHOT.edition.weekStart) return `${SNAPSHOT.edition.week}주`;
-  return `${weekStart} 주차`;
+  return editionWeekLabel(weekStart) ?? `${weekStart} 주차`;
 }
 
 function topFromHistory(history: QuestionHistoryResponse): QuestionTopView[] {
@@ -463,6 +467,7 @@ async function loadCategoryView(key: string): Promise<CategoryView | null> {
     questionCount: apiQuestions ? apiQuestions.length : snap.questionCount,
     weekStart: rankingsRes.week_start || SNAPSHOT.edition.weekStart,
     weekLabel: weekLabelFor(rankingsRes.week_start),
+    previousWeek: rankingsRes.previous_week || null,
     methodologyVersion: rankingsRes.methodology_version || SNAPSHOT.edition.methodologyVersion,
     capturedAt: SNAPSHOT.capturedAt,
     rankings,
@@ -495,6 +500,7 @@ export interface RankingsSummary {
   totalBrands: number;
   weekStart: string;
   weekLabel: string;
+  previousWeek: string | null;
   methodologyVersion: string;
   source: 'api' | 'snapshot';
   fetchedAt: string | null;
@@ -512,6 +518,7 @@ function snapshotRankingsSummary(key: string, snap: SnapshotCategory, reason: st
     totalBrands: snap.totalBrands,
     weekStart: SNAPSHOT.edition.weekStart,
     weekLabel: `${SNAPSHOT.edition.week}주`,
+    previousWeek: null,
     methodologyVersion: SNAPSHOT.edition.methodologyVersion,
     source: 'snapshot',
     fetchedAt: null,
@@ -559,6 +566,7 @@ async function loadRankingsSummary(key: string): Promise<RankingsSummary | null>
       totalBrands: data.total || snap.totalBrands,
       weekStart: data.week_start || SNAPSHOT.edition.weekStart,
       weekLabel: weekLabelFor(data.week_start),
+      previousWeek: data.previous_week || null,
       methodologyVersion: data.methodology_version || SNAPSHOT.edition.methodologyVersion,
       source: 'api',
       fetchedAt: result.fetchedAt,

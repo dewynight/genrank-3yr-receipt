@@ -6,13 +6,14 @@ import { BrandShelfActions } from '@/components/BrandShelfActions';
 import { JsonLd } from '@/components/JsonLd';
 import { LinkifiedText } from '@/components/LinkifiedText';
 import { ReceiptPaper } from '@/components/ReceiptPaper';
-import { periodLabel } from '@/lib/calc';
+import { periodLabel, quoteModel } from '@/lib/calc';
 import { CONSUMABLES, HORIZON_YEARS, isPlaceholderData } from '@/lib/consumables';
 import { getBrandView } from '@/lib/data';
 import { checkEntityIdParam } from '@/lib/entityId';
 import { formatInt, formatScore, formatWon } from '@/lib/format';
 import { computeGapForCategory, receiptGapMetricsFor } from '@/lib/gapIndex';
 import { rankEntityNote } from '@/lib/match';
+import { computeReversal } from '@/lib/reversal';
 import { buildOgCardUrl } from '@/lib/og';
 import { buildReceiptSummary } from '@/lib/receipt-text';
 import { siteOrigin } from '@/lib/site';
@@ -117,6 +118,16 @@ export default async function BrandPage({ params }: PageProps) {
       })
     : null;
   const receiptGapMetrics = curated && gapSummary ? receiptGapMetricsFor(gapSummary, curated.modelId) : null;
+  const reversal =
+    curated && consumablesCategory
+      ? computeReversal(
+          consumablesCategory.models.map((m) => quoteModel(m, usage, period, HORIZON_YEARS)),
+          curated.modelId,
+          usage,
+          period,
+          HORIZON_YEARS,
+        )
+      : null;
 
   const canonicalPath = `/b/${encodeURIComponent(brand.slug)}`;
   const receiptRankNote = curated
@@ -367,7 +378,11 @@ export default async function BrandPage({ params }: PageProps) {
                       <span className="q-badge" style={{ borderColor: 'var(--rule-strong)', color: 'var(--ink-soft)' }}>
                         {q.rank}위
                       </span>
-                      <span className="q-text">{q.text}</span>
+                      <span className="q-text">
+                        <Link href={`/q/${q.slug}`} className="q-page-link">
+                          {q.text} <span aria-hidden="true">→</span>
+                        </Link>
+                      </span>
                       <a
                         className="row-origin-link"
                         href={genrankQuestionUrl(q.slug)}
@@ -475,7 +490,10 @@ export default async function BrandPage({ params }: PageProps) {
                   genrank={{
                     label: `종합 ${brand.rank}위 · ${formatScore(brand.score)}점${receiptRankNote ? ` (${receiptRankNote})` : ''}`,
                   }}
+                  genrankUrl={genrankEntityUrl(brand.slug)}
+                  weekLabel={view.weekLabel}
                   gapMetrics={receiptGapMetrics}
+                  reversal={reversal}
                 />
               </div>
               <BrandShelfActions

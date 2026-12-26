@@ -14,21 +14,50 @@ import { periodLabel, quoteCategory } from '@/lib/calc';
 import type { CategoryConfig } from '@/lib/categories';
 import { PRICE_BASIS_LABEL } from '@/lib/copy';
 import type { CategoryView } from '@/lib/data';
-import { formatKstDateTime, formatKstTime, kstTodayIso } from '@/lib/dates';
+import { editionWeekLabel, formatKstDateTime, formatKstTime, kstTodayIso } from '@/lib/dates';
 import { formatInt, formatScore, formatWon } from '@/lib/format';
 import { computeGapForCategory, receiptGapMetricsFor } from '@/lib/gapIndex';
 import { buildReplacementIcs, downloadIcs } from '@/lib/ics';
 import { normalizeName, rankEntityNote } from '@/lib/match';
 import { getPurchaseLink } from '@/lib/purchase-links';
+import { computeReversal } from '@/lib/reversal';
 import { computeShelfStatus, shelfItemId } from '@/lib/shelf';
 import { buildReceiptSummary } from '@/lib/receipt-text';
 import type { ConsumablesCategory } from '@/lib/types';
+import { genrankEntityUrl } from '@/lib/urls';
+import { summarizeWeekly } from '@/lib/weekly';
 import {
   buildOgReceiptUrl,
   buildReceiptQuery,
   resolveModelId,
   resolveUsage,
 } from '@/lib/ui-state';
+
+async function copyLinkText(text: string): Promise<boolean> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // fall through to the legacy path
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', 'true');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(area);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 export interface CategoryBundle {
   config: CategoryConfig;
@@ -92,6 +121,7 @@ export function ReceiptCalculator({
   const [searchQuery, setSearchQuery] = useState<Record<string, string>>({});
   const [receiptNotice, setReceiptNotice] = useState<string | null>(null);
   const [icsDone, setIcsDone] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
 
   // Today's KST date is resolved on the client after mount (keeps SSR output stable).
@@ -286,6 +316,28 @@ export function ReceiptCalculator({
     [gapSummary, selectedQuote?.model.id],
   );
 
+  // v7 역전 시점 — 본체값 회수 · 실측 최선 대안과의 총액 역전 (continuous usage basis, live with the slider).
+  const reversal = useMemo(
+    () => computeReversal(visibleQuotes, selectedQuote?.model.id ?? null, usage, period, horizonYears),
+    [visibleQuotes, selectedQuote?.model.id, usage, period, horizonYears],
+  );
+
+  // v7 주간 순위 변동 — only real rankings[].previous_rank / previous_week from the API (or honest baseline).
+  const weekly = useMemo(() => {
+    if (!view) return null;
+    const matchedSlugs = gapSummary
+      ? gapSummary.rows.map((r) => r.genrankSlug).filter((v): v is string => Boolean(v))
+      : [];
+    return summarizeWeekly({
+      rankings: view.rankings.map((r) => ({ slug: r.slug, name: r.name, rank: r.rank, previousRank: r.previousRank })),
+      weekLabel: view.weekLabel,
+      weekStart: view.weekStart,
+      previousWeekLabel: editionWeekLabel(view.previousWeek),
+      source: view.rankingsSource,
+      matchedSlugs,
+    });
+  }, [view, gapSummary]);
+
   const setModel = useCallback(
     (id: string) => {
       setModelChoice((prev) => ({ ...prev, [catKey]: id }));
@@ -330,6 +382,20 @@ export function ReceiptCalculator({
   }, [catKey, selectedQuote, usage, mode, config, category, view]);
 
   const closeShare = useCallback(() => setShareOpen(false), []);
+
+  // v7 quiet share button — copies the current receipt URL (category · model · usage).
+  const copyReceiptLink = useCallback(async () => {
+    if (!selectedQuote) return;
+    const query = buildReceiptQuery(catKey, selectedQuote.model.id, usage, mode === 'home');
+    const url = `${window.location.origin}${window.location.pathname}?${query}`;
+    const ok = await copyLinkText(url);
+    if (ok) {
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2200);
+    } else {
+      setReceiptNotice('링크를 복사하지 못했습니다. 주소 표시줄의 URL을 복사해 주세요.');
+    }
+  }, [catKey, selectedQuote, usage, mode]);
 
   if (!selectedQuote) {
     return (
@@ -506,6 +572,12 @@ export function ReceiptCalculator({
               </span>
             </p>
 
+            {weekly && weekly.headline ? (
+              <p className="hero-weekly" role="status">
+                {weekly.headline}
+              </p>
+            ) : null}
+
             <div className="hero-actions">
               <button
                 type="button"
@@ -526,6 +598,9 @@ export function ReceiptCalculator({
                   {purchaseLink.linkLabel} <span aria-hidden="true">↗</span>
                 </a>
               ) : null}
+              <button type="button" className="btn-linklike" onClick={copyReceiptLink}>
+                {linkCopied ? '영수증 링크 복사됨 ✓' : '영수증 링크 복사'}
+              </button>
               <button type="button" className="btn-linklike" onClick={openShare}>
                 영수증 공유
               </button>
@@ -589,8 +664,11 @@ export function ReceiptCalculator({
               issuedOn={issuedOn}
               placeholder={datasetPlaceholder}
               genrank={selectedRankLabel ? { label: selectedRankLabel } : null}
+              genrankUrl={matches[selectedQuote.model.id] ? genrankEntityUrl(matches[selectedQuote.model.id]) : null}
+              weekLabel={view?.weekLabel ?? null}
               position={receiptPosition}
               gapMetrics={receiptGapMetrics}
+              reversal={reversal}
             />
 
             <div className="hero-usage">

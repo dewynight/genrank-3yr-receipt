@@ -76,3 +76,20 @@ export function formatKstTime(iso: string | null | undefined): string {
 }
 
 export const HORIZON_DAYS_3Y = 3 * 365;
+
+/**
+ * GenRank edition label for a Sunday week start, e.g. 2026-12-20 → "2026-52주", 2026-12-27 → "2026-53주".
+ * Week 1 is the Sunday on or before January 1. This matches the 2026-52주 snapshot edition whose
+ * week_start is 2026-12-20 (the public GenRank.com page label captured on 2026-12-24).
+ */
+export function editionWeekLabel(weekStart: string | null | undefined): string | null {
+  if (!weekStart || !isValidIsoDate(weekStart)) return null;
+  const [y, m, d] = weekStart.split('-').map(Number);
+  const wk = Date.UTC(y, m - 1, d);
+  const jan1 = Date.UTC(y, 0, 1);
+  const dow = new Date(jan1).getUTCDay();
+  const firstSunday = jan1 - dow * DAY_MS;
+  const week = Math.floor((wk - firstSunday) / (7 * DAY_MS)) + 1;
+  if (!Number.isFinite(week) || week < 1) return null;
+  return `${y}-${pad2(week)}주`;
+}

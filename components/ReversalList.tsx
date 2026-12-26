@@ -2,6 +2,8 @@ import Link from 'next/link';
 
 import { formatKstDateTime, formatKstTime, shortDate } from '@/lib/dates';
 import { formatInt, formatScore, formatWon } from '@/lib/format';
+import { reversalText, type ReversalMoment } from '@/lib/reversal';
+import { deltaArrow } from '@/lib/weekly';
 import {
   formatGapSigned,
   formatWonPerScore,
@@ -19,6 +21,12 @@ export interface ReversalCategory {
   /** BEP at the category's default usage (all models, i.e. the default filter). */
   bep: BepResult;
   defaultUsageLabel: string;
+  /** v7 역전 시점 of the GenRank #1 model (본체값 회수 · 실측 최선 대안과의 총액 역전). */
+  reversal?: ReversalMoment | null;
+  /** v7 weekly movement metadata (API week_start / previous_week). */
+  weekStart?: string;
+  weekLabel?: string;
+  previousWeekLabel?: string | null;
 }
 
 export interface ReversalListProps {
@@ -66,6 +74,15 @@ function ReversalRow({ category }: { category: ReversalCategory }) {
   const row: GapModelRow | null = summary.aiTopRow;
   const week = summary.meta.weekLabel;
   if (!row) return null;
+  const prev = row.previousRank ?? null;
+  const delta = row.rankDelta ?? null;
+  const weeklyBit =
+    prev === null
+      ? '첫 측정 기준선(전주 비교 주차 없음)'
+      : delta === 0
+        ? `전주 ${prev}위 → 유지`
+        : `전주 ${prev}위 → ${row.genrankRank}위 ${delta === null ? '' : deltaArrow(delta)}`;
+  const reversal = category.reversal ? reversalText(category.reversal) : null;
   return (
     <li className="reversal-row">
       <div className="reversal-main">
@@ -81,7 +98,13 @@ function ReversalRow({ category }: { category: ReversalCategory }) {
         <a className="reversal-link" href={summary.genrankUrl} target="_blank" rel="noopener noreferrer">
           {week}, GenRank.com 원문 <span aria-hidden="true">↗</span>
         </a>
+        <span className="reversal-week">· {weeklyBit}</span>
       </div>
+      {reversal ? (
+        <p className="reversal-line">
+          <span className="reversal-line-k">역전 시점</span> {reversal.line}
+        </p>
+      ) : null}
     </li>
   );
 }

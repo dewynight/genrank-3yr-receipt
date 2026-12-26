@@ -20,11 +20,15 @@ export interface GapRankingRow {
   name: string;
   rank: number;
   score: number;
+  /** Rank in the previous kept GenRank edition (rankings[].previous_rank). Null when new / not comparable. */
+  previousRank?: number | null;
 }
 
 export interface GapSourceMeta {
   weekLabel: string;
   weekStart: string;
+  /** week_start of the previous kept edition (API previous_week); null for the snapshot fallback. */
+  previousWeek?: string | null;
   source: 'api' | 'snapshot';
   partialDegraded: boolean;
   fetchedAt: string | null;
@@ -40,6 +44,10 @@ export interface GapModelRow {
   genrankScore: number | null;
   genrankSlug: string | null;
   genrankName: string | null;
+  /** Previous kept edition's rank (API rankings[].previous_rank). null = new / not comparable / snapshot. */
+  previousRank: number | null;
+  /** previousRank − genrankRank (positive = ▲ moved up). null when previousRank is null. */
+  rankDelta: number | null;
   /** 3년 실측 유지비 순위 (1 = 가장 저렴). */
   costRank: number;
   costTotal: number;
@@ -138,6 +146,8 @@ export function computeGapForCategory(input: ComputeGapInput): GapCategorySummar
         genrankScore: null,
         genrankSlug: null,
         genrankName: null,
+        previousRank: null,
+        rankDelta: null,
         costRank,
         costTotal: q.total,
         gap: null,
@@ -150,6 +160,8 @@ export function computeGapForCategory(input: ComputeGapInput): GapCategorySummar
       };
     }
     const gap = costRank - matched.rank;
+    const previousRank = matched.previousRank ?? null;
+    const rankDelta = previousRank === null ? null : previousRank - matched.rank;
     const denom = Math.max(1, N - 1);
     const gapIndex = Math.round(Math.min(100, (Math.abs(gap) / denom) * 100));
     const isAlert = matched.rank <= 3 && gap >= 2;
@@ -166,6 +178,8 @@ export function computeGapForCategory(input: ComputeGapInput): GapCategorySummar
       genrankScore: matched.score,
       genrankSlug: matched.slug,
       genrankName: matched.name,
+      previousRank,
+      rankDelta,
       costRank,
       costTotal: q.total,
       gap,

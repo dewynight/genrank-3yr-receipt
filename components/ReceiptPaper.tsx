@@ -3,6 +3,7 @@ import { formatInt, formatPercent, formatWon } from '@/lib/format';
 import { periodLabel, type ModelQuote } from '@/lib/calc';
 import { PRICE_BASIS_LABEL } from '@/lib/copy';
 import { formatGapSigned, formatScorePrecise, formatWonPerScore } from '@/lib/gapIndex';
+import { reversalText, type ReversalMoment } from '@/lib/reversal';
 import type { ConsumablesCategory } from '@/lib/types';
 
 export interface ReceiptGenrankInfo {
@@ -46,8 +47,14 @@ export interface ReceiptPaperProps {
   /** True when the price dataset is still the example/placeholder dataset. */
   placeholder: boolean;
   genrank?: ReceiptGenrankInfo | null;
+  /** GenRank.com entity page of this model (clickable 원문 link next to the GenRank row). */
+  genrankUrl?: string | null;
+  /** Measured week label, e.g. "2026-52주". */
+  weekLabel?: string | null;
   position?: ReceiptPosition | null;
   gapMetrics?: ReceiptGapMetrics | null;
+  /** v7 역전 시점 — 본체값 회수 · 실측 최선 대안과의 총액 역전 (continuous usage basis). */
+  reversal?: ReversalMoment | null;
 }
 
 function LineItem({ label, sub, value }: { label: string; sub?: string | null; value: string }) {
@@ -63,8 +70,8 @@ function LineItem({ label, sub, value }: { label: string; sub?: string | null; v
 }
 
 /**
- * v6 simple thermal receipt — one sheet: body + 3-year consumables + total + red stamp.
- * No barcode, no ticket chips: only the numbers a shopper checks before paying.
+ * v7 simple thermal receipt — one sheet: body + 3-year consumables + total + red stamp +
+ * one-line 역전 시점 timeline (thin monochrome bar) + AI gap line.
  */
 export function ReceiptPaper({
   config,
@@ -74,8 +81,11 @@ export function ReceiptPaper({
   issuedOn,
   placeholder,
   genrank,
+  genrankUrl = null,
+  weekLabel = null,
   position = null,
   gapMetrics = null,
+  reversal = null,
 }: ReceiptPaperProps) {
   const { model } = quote;
   const unit = category.usageUnit ?? '';
@@ -87,6 +97,8 @@ export function ReceiptPaper({
 
   const measured = Boolean(gapMetrics && gapMetrics.matched && gapMetrics.genrankRank !== null && gapMetrics.costRank !== null);
   const unmatched = Boolean(gapMetrics && !gapMetrics.matched);
+  const rv = valid && reversal ? reversalText(reversal) : null;
+  const measuredWeek = weekLabel ?? gapMetrics?.weekLabel ?? null;
 
   return (
     <article className="receipt" aria-label={`${model.name} 3년 진짜 영수증`}>
@@ -117,7 +129,18 @@ export function ReceiptPaper({
           {genrank ? (
             <div>
               <dt>GenRank</dt>
-              <dd>{genrank.label}</dd>
+              <dd>
+                {genrank.label}
+                {genrankUrl ? (
+                  <>
+                    {' · '}
+                    <a className="r-origin-link" href={genrankUrl} target="_blank" rel="noopener noreferrer">
+                      GenRank.com 원문 <span aria-hidden="true">↗</span>
+                    </a>
+                  </>
+                ) : null}
+                {measuredWeek ? <span className="r-week-label"> · {measuredWeek} 측정</span> : null}
+              </dd>
             </div>
           ) : null}
         </dl>
@@ -166,6 +189,35 @@ export function ReceiptPaper({
           )}
         </div>
 
+        {rv && reversal ? (
+          <section className="r-reversal" aria-label="역전 시점">
+            <div className="r-sec-title">역전 시점 · 3년 타임라인</div>
+            <div
+              className="r-track"
+              role="img"
+              aria-label={`3년 타임라인 — ${rv.line}`}
+            >
+              {rv.paybackPct !== null ? (
+                <span className="r-track-fill" style={{ width: `${rv.paybackPct}%` }} aria-hidden="true" />
+              ) : null}
+              {rv.crossPct !== null ? (
+                <span className="r-track-mark r-track-mark-alt" style={{ left: `${rv.crossPct}%` }} aria-hidden="true" />
+              ) : null}
+              {rv.paybackPct !== null ? (
+                <span className="r-track-mark r-track-mark-body" style={{ left: `${rv.paybackPct}%` }} aria-hidden="true" />
+              ) : null}
+              <span className="r-track-start" aria-hidden="true" />
+              <span className="r-track-end" aria-hidden="true" />
+            </div>
+            <p className="r-reversal-line">
+              <strong>{rv.payback}</strong>
+              <span className="r-reversal-sep"> · </span>
+              <span>{rv.alternative}</span>
+            </p>
+            <p className="r-reversal-note">연속 사용량 기준 · 슬라이더를 움직이면 함께 바뀝니다</p>
+          </section>
+        ) : null}
+
         {gapMetrics ? (
           <p className="receipt-gap-line">
             {gapMetrics.matched ? (
@@ -192,7 +244,7 @@ export function ReceiptPaper({
           ) : null}
           <p>· {PRICE_BASIS_LABEL}</p>
           <p>· 수집일 {model.checkedAt ?? issuedOn}</p>
-          <p>· Source: GenRank.com{gapMetrics?.weekLabel ? ` · ${gapMetrics.weekLabel} 측정` : ''}</p>
+          <p>· Source: GenRank.com{measuredWeek ? ` · ${measuredWeek} 측정` : ''}</p>
         </div>
       </div>
     </article>

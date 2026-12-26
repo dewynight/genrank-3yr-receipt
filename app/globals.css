@@ -3285,3 +3285,318 @@ svg {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ------------------------------------------------------------------
+   v7 — 역전 시점 타임라인 · 주간 순위 변동 · 질문별 SSR 페이지
+   Same white · ink · single red accent system. Hairlines only.
+   ------------------------------------------------------------------ */
+
+.hero-weekly {
+  margin: -16px 0 20px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 46em;
+}
+
+/* receipt — GenRank origin link + week label */
+.r-origin-link {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #bdbdbd;
+}
+.r-origin-link:hover {
+  text-decoration-color: var(--ink);
+}
+.r-week-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+/* receipt — 역전 시점 thin monochrome timeline */
+.r-reversal {
+  margin: 4px 0 10px;
+}
+.r-track {
+  position: relative;
+  height: 13px;
+  margin: 8px 0 2px;
+}
+.r-track::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 5px;
+  height: 2px;
+  background: #e3e3e3;
+}
+.r-track-fill {
+  position: absolute;
+  left: 0;
+  top: 5px;
+  height: 2px;
+  background: var(--ink);
+}
+.r-track-mark {
+  position: absolute;
+  top: 1px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.r-track-mark-body {
+  background: var(--ink);
+}
+.r-track-mark-alt {
+  background: #fff;
+  border: 2px solid var(--ink);
+}
+.r-track-start,
+.r-track-end {
+  position: absolute;
+  top: 4px;
+  width: 1px;
+  height: 4px;
+  background: #b5b5b5;
+}
+.r-track-start {
+  left: 0;
+}
+.r-track-end {
+  right: 0;
+}
+.r-reversal-line {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.r-reversal-line strong {
+  font-weight: 700;
+}
+.r-reversal-sep {
+  color: var(--faint);
+}
+.r-reversal-note {
+  font-size: 10.5px;
+  color: var(--faint);
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+/* reversal list — weekly movement + reversal line */
+.reversal-week {
+  font-size: 12px;
+  color: var(--muted);
+}
+.reversal-line {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.reversal-line-k {
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-right: 4px;
+}
+
+/* category page — weekly line under the GenRank header */
+.weekly-line {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 8px 0 0;
+  line-height: 1.55;
+}
+
+/* shelf — weekly rank movement + reversal line + next-week note */
+.shelf-weekly-note {
+  font-size: 12px;
+  color: var(--faint);
+  margin-top: 8px;
+  line-height: 1.55;
+}
+.shelf-weekly {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.55;
+}
+.shelf-weekly-sep {
+  color: var(--faint);
+}
+
+/* home — 질문별 3년 영수증 index (43 static /q/[slug] pages) */
+.q-index {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 40px;
+}
+.q-index-group {
+  border-top: 1px solid var(--line-strong);
+  padding-top: 12px;
+  min-width: 0;
+}
+.q-index-cat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.q-index-cat a {
+  text-decoration: none;
+}
+.q-index-cat a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.q-index-count {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--faint);
+  white-space: nowrap;
+}
+.q-index-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 13px;
+}
+.q-index-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.45;
+}
+.q-index-list a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.q-index-list a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.q-index-list li.is-value a {
+  font-weight: 700;
+}
+.q-index-top {
+  font-size: 11px;
+  color: var(--faint);
+}
+
+/* question page (/q/[slug]) */
+.q-top-page .r-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.q-top-model-tag {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 0 5px;
+  white-space: nowrap;
+}
+.q-top-rev {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.q-top-receipt {
+  margin-top: 18px;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0 12px;
+}
+.q-top-receipt-k {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+}
+.q-top-receipt-v {
+  font-size: 15px;
+  line-height: 1.6;
+  margin-top: 4px;
+}
+.q-top-receipt-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 13px;
+  margin-top: 8px;
+}
+.q-top-receipt-links a,
+.q-page-link {
+  color: inherit;
+  text-decoration: none;
+}
+.q-top-receipt-links a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #c2c2c2;
+}
+.q-top-receipt-links a:hover {
+  color: var(--ink);
+}
+.q-model-rev {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+  line-height: 1.5;
+}
+.q-current {
+  font-weight: 700;
+}
+.q-current em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 0 5px;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .hero-weekly {
+    margin: -10px 0 14px;
+    font-size: 11.5px;
+  }
+
+  .q-index {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .q-top-page .r-meta {
+    flex-basis: 100%;
+    padding-left: 34px;
+  }
+
+  .q-top-rev {
+    padding-left: 34px;
+  }
+
+  .q-top-receipt-v {
+    font-size: 14px;
+  }
+}

@@ -18,7 +18,11 @@ import {
   type ShelfItem,
   type ShelfStatus,
 } from '@/lib/shelf';
-import { periodLabel } from '@/lib/calc';
+import { periodLabel, quoteModel } from '@/lib/calc';
+import { HORIZON_YEARS } from '@/lib/consumables';
+import { findRankingForModel } from '@/lib/match';
+import { computeReversal, reversalText } from '@/lib/reversal';
+import { movementLabel, type WeeklyRankRow } from '@/lib/weekly';
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -52,7 +56,17 @@ interface EditState {
   purchaseDate: string;
 }
 
-export function ShelfSection() {
+/** v7 — server-provided weekly rank source per category (real API previous_rank, or snapshot baseline). */
+export interface ShelfWeeklyCategory {
+  weekLabel: string;
+  weekStart: string;
+  previousWeekLabel: string | null;
+  nextWeekStart: string | null;
+  source: 'api' | 'snapshot';
+  rankings: WeeklyRankRow[];
+}
+
+export function ShelfSection({ weekly }: { weekly?: Record<string, ShelfWeeklyCategory> } = {}) {
   const shelf = useShelf();
   const [today, setToday] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -99,6 +113,12 @@ export function ShelfSection() {
   }, [shelf.ready]);
 
   const items = shelf.items ?? [];
+  const nextWeekStart = useMemo(() => {
+    for (const cat of Object.values(weekly ?? {})) {
+      if (cat?.nextWeekStart) return cat.nextWeekStart;
+    }
+    return null;
+  }, [weekly]);
   const statuses = useMemo(() => {
     if (!today) return [] as { item: ShelfItem; status: ShelfStatus | null }[];
     return items.map((item) => ({ item, status: computeShelfStatus(item, today) }));
@@ -199,6 +219,12 @@ export function ShelfSection() {
           <strong>3년 만료 잔여일</strong>을 한 화면에서 봅니다. 구매일과 사용량을 바꾸면 즉시 다시 계산합니다. 저장은 이
           브라우저(localStorage)에만 남고, 서버로 보내지 않습니다.
         </p>
+        {nextWeekStart ? (
+          <p className="shelf-weekly-note">
+            GenRank 주간 순위는 매주 일요일 새 측정 주가 열릴 때 갱신됩니다 — 다음 측정 {shortDate(nextWeekStart)}. 순위가 바뀌면
+            아래 각 모델의 ‘GenRank 주간’ 줄과 역전 시점이 새 순위로 다시 표시됩니다.
+          </p>
+        ) : null}
       </div>
 
       {shelf.storageError ? (
@@ -254,6 +280,25 @@ export function ShelfSection() {
               const link = getPurchaseLink(item.modelId);
               const id = shelfItemId(item);
               const isEditing = editing?.id === id;
+              const weeklyCat = weekly?.[item.categoryKey] ?? null;
+              const weeklyRow = weeklyCat && resolved ? findRankingForModel(resolved.model, weeklyCat.rankings) : null;
+              const weeklyText = weeklyCat
+                ? weeklyRow
+                  ? `GenRank 주간 ${weeklyCat.weekLabel} · ${weeklyRow.rank}위 — ${movementLabel(weeklyRow.previousRank, weeklyRow.rank)}`
+                  : weeklyCat.rankings.length > 0
+                    ? `GenRank 주간 ${weeklyCat.weekLabel} · 종합 30위 밖(매칭 없음)`
+                    : null
+                : null;
+              const revMoment = resolved
+                ? computeReversal(
+                    resolved.category.models.map((m) => quoteModel(m, item.usage, resolved.period, HORIZON_YEARS)),
+                    item.modelId,
+                    item.usage,
+                    resolved.period,
+                    HORIZON_YEARS,
+                  )
+                : null;
+              const revLine = revMoment ? reversalText(revMoment).line : null;
               return (
                 <li key={id} className="shelf-item">
                   <div className="shelf-item-head">
@@ -306,6 +351,14 @@ export function ShelfSection() {
                       {status.unit} ({periodLabel(status.period)}) · 구매일 {shortDate(item.purchaseDate)} · 교체 주기 약{' '}
                       {formatInt(Math.round(status.cycleDays))}일 · 1회 분량 {formatInt(status.model.consumableYield ?? 0)}
                       {status.model.consumableUnit ?? status.unit}
+                    </p>
+                  ) : null}
+
+                  {weeklyText || revLine ? (
+                    <p className="shelf-weekly">
+                      {weeklyText ? <span>{weeklyText}</span> : null}
+                      {weeklyText && revLine ? <span className="shelf-weekly-sep"> · </span> : null}
+                      {revLine ? <span>역전 시점 — {revLine}</span> : null}
                     </p>
                   ) : null}
 
