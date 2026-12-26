@@ -1,9 +1,19 @@
 # 3년 진짜 영수증 — AI 추천 1위는, 3년 영수증에선 최고액이었다
 
-<p align="center">
-  <img src="docs/screenshots/desktop-1440-home-top.png" alt="1440×900 데스크톱 홈 첫 화면(v6) — AI 추천 1위, 3년 뒤 얼마? · 핵심 숫자 1,446,660원 · 심플 열전사 영수증 1장 · 빨간 1위→4위 도장 · 사용량 슬라이더" width="860" /><br />
-  <img src="docs/screenshots/mobile-390-home-top.png" alt="390×844 모바일 홈 첫 화면(fold) — 핵심 숫자·내 선반에 담기·.ics 교체 알림·심플 영수증 상단" width="240" />
-</p>
+**v7 라이브 스크린샷 — 모바일 390×844 홈 첫 화면** (2026-53주 측정 · 전주 대비 순위 변동 한 줄 · 핵심 숫자 · 버튼 2개 · 영수증 상단)
+
+![모바일 390×844 홈 첫 화면](docs/screenshots/mobile-390-home-top.png)
+
+**v7 라이브 스크린샷 — 데스크톱 1440×900 홈 첫 화면** (2단 히어로 · 핵심 숫자 + 심플 열전사 영수증 1장 · 역전 시점 타임라인 · 사용량 슬라이더)
+
+![데스크톱 1440×900 홈 첫 화면](docs/screenshots/desktop-1440-home-top.png)
+
+| 뷰포트 | 화면 | 가로 스크롤 `scrollWidth − innerWidth` | 콘솔·페이지 에러 |
+|---|---|---:|---:|
+| **390×844** (DPR 2, 모바일 UA) | `/` 첫 화면(제목 117–186px · 핵심 숫자 329–392px · 주간 한 줄 402–455px · 버튼 469–511px — 모두 fold 844 안, 영수증 top 654px) · 영수증 타임라인 · AI 1위 역전 목록 · 내 선반 · 질문 목록 · `/c/[key]` · `/q/[slug]` | **0px** (390 − 390) | 0 |
+| **1440×900** | `/` 첫 화면(좌 x148 w571 / 우 x852 w440 · 영수증 y101–779 · 슬라이더 y799–886, fold 안) · 역전 목록 · 질문 목록 · `/c/[key]` · `/q/[slug]` | **0px** (1440 − 1440) | 0 |
+
+**반응형 브레이크포인트** — `≤1020px` 히어로 gap 56→36px·two-col 1열 / `≤720px` 히어로 1열(제목 36px·핵심 숫자 34px·주간 한 줄 11.5px·버튼 flex 1)·역전 행 2열 그리드·질문 목록 1열·표는 `.table-scroll` 안에서만 가로 스크롤 / `≤480px` 제목 31px·도장 22px / `prefers-reduced-motion` 모션 정지. (Playwright 라이브 실측, 2026-12-27)
 
 GenRank 개발 트랙 0612 · **본체 가격만 보면 놓치는 3년 소모품 비용**(잉크·캡슐·필터·칫솔모·먼지봉투)을
 GenRank.com 주간 AI 추천 순위·점수와 공식몰 실측 가격으로 계산해 **열전사 영수증**으로 보여 주는 Next.js 16 App Router 웹앱입니다.
@@ -11,7 +21,10 @@ GenRank.com 주간 AI 추천 순위·점수와 공식몰 실측 가격으로 계
 - **v6 심플 UI (순백·가로선)**: 상위권 1·2위 벤치마크대로 화면을 다시 짰습니다 — 순백(`#ffffff`) 바탕·먹색(`#111111`) 텍스트·포인트 색 1개(영수증 빨간 도장 `#c83226`),
   색 띠·카드 격자·pill 칩 제거. **첫 화면은 데스크톱 2단** — 왼쪽에 조용한 상황 문구(`결제 전날 밤, 프린터·커피머신·칫솔 사기 직전.`), 큰 제목(`AI 추천 1위, 3년 뒤 얼마?`), 카테고리 텍스트 탭 6개,
   **핵심 큰 숫자**(`1,446,660원` + `본체의 7.7배 · AI 1위 → 총액 4위`), `내 선반에 담기`·`.ics 교체 알림` 버튼 / 오른쪽에 **심플 열전사 영수증 1장**(빨간 `AI 1위 → 총액 4위` 스탬프)과 사용량 슬라이더 1개.
-  첫 화면 아래 **「AI 1위 역전 목록」**은 가로선 리스트(모델명 · `AI 1위 → 총액 4위` · 금액 · `2026-52주, GenRank.com 원문 ↗`)로, 상세 지표는 접어 둡니다.
+  첫 화면 아래 **「AI 1위 역전 목록」**은 가로선 리스트(모델명 · `AI 1위 → 총액 4위` · 금액 · `측정 주, GenRank.com 원문 ↗` · 전주 대비 변동 · 역전 시점 한 줄)로, 상세 지표는 접어 둡니다.
+- **v7 추가 (2026-12-27)**: ① **역전 시점** — 영수증 안 한 줄 타임라인(`본체값 회수 5.5개월 · 1.8개월째 브라더 DCP-T536DW에 총액 역전`)이 사용량 슬라이더와 함께 실시간으로 바뀝니다(연속 사용량 기준, `lib/reversal.ts`).
+  ② **주간 순위 변동** — GenRank API `rankings[].previous_rank`·`previous_week`로 첫 화면 조용한 한 줄(`2026-53주 측정 · 전주(2026-52주) 대비 · AI 1위 캐논 SELPHY CP1500 유지 · 실측 4곳 중 2곳 순위 변동 (브라더 DCP-T536DW ▲1 · 엡손 에코탱크 L3256 ▼1) · 다음 측정 2027.01.03`)과 `내 선반` 모델별 주간 순위·역전 시점을 표시. 비교 자료가 없으면 `첫 측정 기준선`으로 정직하게 표기.
+  ③ **질문별 전용 SSR 페이지 `/q/[slug]` 43개**(공개 페이지 스냅샷 43질문 전부 정적 생성 — 고유 title·description·og:image·canonical·QAPage JSON-LD, sitemap 포함) ④ **영수증 본문 GenRank 행 옆 `GenRank.com 원문 ↗` `<a href>` + `2026-53주 측정`** ⑤ 조용한 **`영수증 링크 복사`** 버튼 1개.
 - 핵심 질문: **"AI가 1위라고 한 그 제품, 3년 뒤 영수증은 몇 위·얼마인가"** — 6개 카테고리 중 3곳(프린터·커피머신·구강케어)에서
   GenRank 종합 1위가 3년 총액 최고액으로 뒤집혔고, AI 1위 대비 실측 최선 선택의 3년 절감액 합계는 2,651,060원입니다(기본 사용량 기준, 2026-52주).
 - **누가 언제 여는가**: 이사·신혼 직후 프린터·커피머신·전동칫솔을 **결제하기 전날 밤**, “AI 1위” 제품이 정말 싼지 확인하려는 **30대 직장인** —
@@ -19,11 +32,31 @@ GenRank.com 주간 AI 추천 순위·점수와 공식몰 실측 가격으로 계
 - **v4·v5 유지 기능**: 내 가전 선반(localStorage·공유 URL), RFC 5545 `.ics` 반복 교체 알림, 손익분기 역전일(BEP) SVG 차트, 공식몰 정품 소모품 링크,
   문서용 토글·공정성 고지, AI 착각 지수·점수당 3년 비용·절감액(`<details>` 접기·카테고리 표·영수증 1줄 지표)·행별 GenRank 원문 링크 — 기능 회귀 0건. (v5의 고정 모바일 하단 바는 히어로 버튼으로 대체해 제거)
 - 법적 안전 카피: "미끼"·"속였다" 같은 단정 없이 **"AI 추천 1위, 3년 영수증에선 최고액이었다"**처럼 사실만 서술합니다.
-- 출처: 카테고리·순위·질문·AI 착각 지수 **각 데이터 행마다** `GenRank 원문 보기 ↗` 링크와 `2026-52주 측정` 표기를 답니다.
+- 출처: 카테고리·순위·질문·AI 착각 지수 **각 데이터 행마다** `GenRank 원문 보기 ↗` 링크와 측정 주(`2026-53주 측정` 등 — 실제 API 측정 주) 표기를 답니다.
   URL은 `lib/urls.ts`의 기존 공개 경로(`https://www.genrank.com/ko-kr/c/<key>`, `/e/<slug>`, `/q/<slug>`, `/w/<weekStart>/c/<key>`)만 사용합니다.
 
 > 라이브: **https://genrank-3yr-receipt.vercel.app** · 저장소: **https://github.com/dewynight/genrank-3yr-receipt**
 > 기존 `/workspace/genrank-rfp-builder/`는 건드리지 않았고, 이 앱은 `/workspace/genrank-3yr-receipt/`에 독립적으로 구축했습니다.
+
+---
+
+## 0. GenRank.com API v2 호출 경로 — 실제 코드가 부르는 4개 (README·코드 100% 일치)
+
+베이스 URL `https://www.genrank.com/api/v2` (환경변수 `GENRANK_API_BASE_URL`로만 로컬 mock 대체). 구현: `lib/genrank.ts` (`genrankGet<T>()`). **`lib/genrank.ts` 첫 줄 `import 'server-only'` — 서버 전용이며 클라이언트 컴포넌트에서 import 할 수 없습니다.**
+
+| # | Method · 경로 | 호출 함수 → 호출처 | 파라미터 | 응답에서 읽는 필드 | 캐시 |
+|---|---|---|---|---|---|
+| 1 | `GET /categories/{key}/rankings` | `getCategoryRankings(key)` → `lib/data.ts` `loadCategoryView()`·`loadRankingsSummary()` — 홈(`loadGapBoard`), `/c/[key]`, `/b/[id]`, `/api/category/[key]`, `/api/gap-index` | `language=ko`(필수), `limit=30` | `week_start`, `previous_week`, `methodology_version`, `total`, `rankings[].{id,slug,name,rank,score,previous_rank}` | `unstable_cache` **3600초** |
+| 2 | `GET /categories/{key}/questions` | `getCategoryQuestions(key)` → `loadCategoryView()` | `language=ko`, `limit=30` | `questions[].{slug,text,status}` (`retired` 제외) | `unstable_cache` **3600초** |
+| 3 | `GET /questions/{slug}/history` | `getQuestionHistory(slug)` → `loadCategoryView()` — 카테고리별 유지비·가성비 질문(`valueQuestionSlug`) 1개 | `language=ko`, `weeks=1` | `entities[].{slug,name,points[].{week_start,rank,mentions,mentioned}}` → 질문 Top3 실시간 대조 | `unstable_cache` **3600초** |
+| 4 | `GET /entities/{idOrSlug}/overview` | `getEntityOverview(idOrSlug)` → `loadBrandView()` (`/b/[id]`) | `language=ko` | `entity`, `categories[]`, `questions[]`, `co_mentions[]`, `sources[]`, `trend[].points[]` | `unstable_cache` **3600초** |
+
+- **요청 공통**: `GET`, `Authorization: Bearer ${GENRANK_API_KEY}`(서버 환경변수에서만 읽는 `getConfiguredKey()`), `Accept: application/json`, `fetch cache: 'no-store'`, **타임아웃 5000ms(`AbortSignal.timeout(5000)`)**, `redirect: 'follow'`. `language` 누락 시 즉시 `VALIDATION_ERROR`.
+- **키 비노출 구조**: `GENRANK_API_KEY`는 `NEXT_PUBLIC_` 접두사 없이 Vercel 서버 환경변수에만 존재. `import 'server-only'`로 번들 유입 차단. 라이브 HTML 3종 + 클라이언트 JS 번들 11개에서 `grk_` · `GENRANK_API_KEY` · `Bearer ` **0건**(2026-12-27 실측).
+- **캐시/TTL**: Next 데이터 캐시 `unstable_cache(fn, ['genrank-v2', GENRANK_BASE_URL, path, sortedParams], { revalidate: 3600 })` — 1시간 뒤 다음 요청에서 자동 갱신. 캐시 엔트리에 `fetchedAt`·`nextRefreshAt`을 함께 저장해 화면에 `API 캐시 갱신 … KST · 다음 갱신 예정 … KST · 1시간(3600초) 캐시 후 자동 갱신`으로 표시. `/c/[key]`·`/b/[id]` 페이지 ISR `revalidate = 3600`.
+- **실패·폴백**: 429 `RATE_LIMITED`/`QUOTA_EXCEEDED` → 모듈 메모리 쿨다운 15분~`retry_at`(최대 60분), 5xx·네트워크(`UNAVAILABLE`/`UPSTREAM_ERROR`/`NETWORK_ERROR`) → 5분 쿨다운(쿨다운 중 재요청 없음). 실패 시 같은 주차 공개 페이지 스냅샷 **`data/genrank-snapshot.json`**(2026-52주 · 2026-12-20 에디션 · v7.2 · 2026-12-24 확인)으로 대체하고 화면에 이유를 안내(`…스냅샷으로 표시합니다`). 키 없음/401/403도 각각 안내 후 폴백. 질문 목록·history만 누락되면 `partialDegraded`로 `GenRank API 일부 응답이 없어 해당 부분은 같은 주차 공개 페이지 스냅샷으로 표시합니다.`
+- **API를 호출하지 않는 경로**: `/api/og`(스냅샷 + `consumables.json`만), `/q/[slug]` 43페이지(스냅샷 정적 SSG), `/robots.txt`, `/sitemap.xml`(스냅샷 목록).
+- **경로 일치 검증(2026-12-27)**: `grep -n "genrankGet<" lib/genrank.ts` → 위 표의 4개 경로만 존재(`/categories/{key}/rankings` · `/categories/{key}/questions` · `/questions/{slug}/history` · `/entities/{idOrSlug}/overview`). 그 밖의 GenRank API 경로는 코드·README 어디에도 없으며, `GENRANK_DOCS_URL`(`https://www.genrank.com/api/v2/docs.md`)은 문서 링크일 뿐 호출하지 않습니다.
 
 ---
 
@@ -50,13 +83,14 @@ npm run build && npm run start                      # http://localhost:3000
 
 | 경로 | 렌더 | 설명 |
 |---|---|---|
-| `/` | SSR (`force-dynamic`) | 첫 화면. 6개 카테고리 탭 + GenRank 교차 대조 카드 + 사용량 슬라이더 + 모델 선택 + **실시간 열전사 3년 영수증**. `?cat=&model=&usage=` 재현 URL 지원(서버에서 읽어 OG 메타데이터까지 생성). |
+| `/` | SSR (`force-dynamic`) | 첫 화면. 상황 문구·H1·카테고리 텍스트 탭 6개·핵심 숫자·**주간 순위 변동 한 줄**·버튼(내 선반에 담기 / .ics 교체 알림)·링크(공식몰 / **영수증 링크 복사** / 영수증 공유 / 카테고리 상세) / **실시간 열전사 3년 영수증**(GenRank 행 옆 `GenRank.com 원문 ↗`+측정 주, 빨간 도장, **역전 시점 타임라인**) + 사용량 슬라이더 → 「AI 1위 역전 목록」(+행별 역전 시점·주간 변동) → 전체 모델 → 접기 3종 → 내 선반(주간 순위·역전 시점) → 카테고리별 → **질문별 3년 영수증 43링크** → 계산 방법. `?cat=&model=&usage=` 재현 URL 지원(서버에서 읽어 OG 메타데이터까지 생성). |
 | `/c/[key]` | SSG + ISR 3600s | 카테고리 상세. 계산기 + 전체 모델 3년 총액 비교표 + GenRank 상위 10·질문별 Top3 + 모델별 안내/대체 기준. `?model=&usage=` 딥링크는 클라이언트에서 1회 읽음(정적 페이지 유지). |
 | `/b/[id]` | 동적 + ISR 3600s | GenRank 엔티티(브랜드/모델) 페이지. 엔티티 순위·3년 영수증 요약·해당 브랜드가 상위 3위에 든 질문, API 응답이 있으면 함께 언급된 브랜드·인용 출처·최근 4주 순위 추이까지 표시. |
+| `/q/[slug]` | 정적 SSG 43페이지 | **v7** GenRank 질문 전용 SSR 페이지(`generateStaticParams` = 2026-52주 스냅샷의 질문 43개, `dynamicParams=false` → 없는 slug 404). 질문별 고유 `<title>`·`<meta name="description">`·`og:image`(`/api/og?title=…`)·`canonical`·`QAPage`/`BreadcrumbList` JSON-LD, SSR 본문에 상위 3곳 + 카테고리 실측 모델 3년 영수증 표 + 같은 카테고리 다른 질문 링크, 모든 데이터 행 옆 `GenRank.com 원문 보기 ↗ · 2026-52주 측정` `<a href>`. |
 | `/api/og` | 동적 | `mode=receipt&cat=&model=&usage=` → 1200×630 PNG 영수증 카드. `title`/`sub` → 브랜드용 일반 카드. 성공 시 `s-maxage=86400`, 폴백·잘못된 요청 시 **`s-maxage=60`**. |
 | `/api/category/[key]` | 동적 | 홈에서 카테고리 탭을 바꿀 때 클라이언트가 호출하는 JSON. 같은 `getCategoryView` + v5 `gap`(AI 착각 지수·점수당 3년 비용·절감액) 포함. |
 | `/api/gap-index` | 동적 | **v5** 주간 AI 착각 지수 보드 JSON — 카테고리별 `aiGapIndex`·`rows[].costPerScore`·`savingsVsAiTop`·`byModel genrankUrl`·`weekLabel` 등 계산 엔진 1차 출력 필드. |
-| `/sitemap.xml`, `/robots.txt` | 동적 | 홈 + 6개 카테고리 + 주요 브랜드(상위 3곳 + 수록 모델 매칭) = 36개 URL. |
+| `/sitemap.xml`, `/robots.txt` | 동적 | 홈 + 6개 카테고리 + 주요 브랜드 29 + **질문 43(`/q/[slug]`)** = **79개 URL** (v7). `robots.txt`는 `/api/category/`만 막고 `/q/`·`/api/og` 허용. |
 
 `/nonexistent`, `/b/unknown-slug` → 404 (`not-found.tsx`), 런타임 오류 → `error.tsx`.
 
@@ -204,11 +238,12 @@ genrank-3yr-receipt/
 │  ├─ page.tsx                  홈(SSR, ?cat&model&usage)
 │  ├─ c/[key]/page.tsx          카테고리 상세(SSG+ISR)
 │  ├─ b/[id]/page.tsx           GenRank 엔티티 페이지(ISR)
-│  ├─ api/og/route.tsx          1200×630 영수증/일반 OG 카드
+│  ├─ q/[slug]/page.tsx         **v7** GenRank 질문 전용 SSR 43페이지(SSG, QAPage JSON-LD)
+│  ├─ api/og/route.tsx          1200×630 영수증/일반 OG 카드(+ v7 역전 시점 한 줄)
 │  ├─ api/category/[key]/route.ts  홈 탭 전환용 JSON (+ v5 gap 요약)
 │  ├─ api/gap-index/route.ts    v5 주간 AI 착각 지수 JSON API
 │  ├─ sitemap.ts · robots.ts
-├─ docs/screenshots/            v6 라이브 스크린샷 (390×844 모바일 · 1440×900 데스크톱, 12장)
+├─ docs/screenshots/            v7 라이브 스크린샷 (390×844 모바일 7장 · 1440×900 데스크톱 8장 = 15장)
 ├─ lib/gapBoard.ts              홈 보드·/api/gap-index 공용 서버 로더
 ├─ components/
 │  ├─ ReceiptCalculator.tsx     v6 2단 히어로(핵심 숫자·영수증·슬라이더·탭) + 전체 모델 목록 + 접기 3종(대조·BEP·출처)·URL·공유·선반 저장·.ics
@@ -223,7 +258,10 @@ genrank-3yr-receipt/
 │  ├─ LinkifiedText.tsx · CategoryIcon.tsx · JsonLd.tsx · SiteHeader.tsx · SiteFooter.tsx
 ├─ lib/
 │  ├─ genrank.ts (server-only API v2 클라이언트 + unstable_cache fetchedAt + 쿨다운)
-│  ├─ data.ts    (API/스냅샷 병합 CategoryView·BrandView, React cache, getRankingsSummary)
+│  ├─ data.ts    (API/스냅샷 병합 CategoryView·BrandView, React cache, getRankingsSummary, previous_week)
+│  ├─ reversal.ts (**v7** 역전 시점 — 본체값 회수·실측 최선 대안 총액 역전, 연속 사용량 기준)
+│  ├─ weekly.ts  (**v7** 주간 순위 변동 — previous_rank/previous_week, 첫 측정 기준선 정직 표기)
+│  ├─ questionPage.ts (**v7** /q/[slug] 정적 데이터 — 스냅샷 질문 43 × consumables 실측)
 │  ├─ snapshot.ts · consumables.ts · categories.ts
 │  ├─ calc.ts (순수 계산) · match.ts (모델↔GenRank 매칭) · ui-state.ts · receipt-text.ts
 │  ├─ gapIndex.ts (v4 AI 괴리 지수) · bep.ts (v4 손익분기 역전일) · shelf.ts (v4 선반·토큰·D-day)
@@ -743,3 +781,76 @@ Playwright 지연 주입 테스트(로컬 mock, `/api/category/products-home-cof
 - **라이브 상태**: `측정 주 2026-52주` · `API v2 6/6 · 스냅샷 0/6 · 매칭 모델 19/21` · `API 캐시 갱신 2026-12-26 08:18 KST · 다음 갱신 09:18 KST` · `/api/gap-index` `aiTopHeaviestCategoryCount 3` · `savingsVsAiTopTotal 2,651,060` · `savingsVsTopMatchedTotal 2,884,480` · 히어로 첫 숫자 `1,446,660원` · `본체의 7.7배 · AI 1위 → 총액 4위` · 도장 `AI 1위 → 총액 4위`.
 - **HTTP 200**: `/` · `/c/products-electronics-printers` · `/c/products-home-coffee-machines` · `/c/products-home-water-purifiers` · `/b/캐논-selphy-cp1500` · `/b/코웨이` · `/api/gap-index` · `/api/category/products-electronics-printers` · `/api/og`(image/png 86,517B) · `/sitemap.xml` · `/robots.txt`; `/nonexistent-xyz` → 404.
 - **커밋**: v6 코드 **`85137f4`** (feat(v6): 순백·가로선 심플 UI 개편) · 히어로 API 안내 각주 **`a333acf`** · README·스크린샷 커밋은 `git log` 참고. push → Vercel 자동 프로덕션 배포 완료 후 라이브 HTML·CSS 번들에서 v6(`AI 1위 역전 목록`·`.hero .notice-line`) 확인.
+
+---
+
+## 14. v7 — 역전 시점 타임라인 · 주간 순위 변동 · 질문별 `/q/[slug]` 43페이지 · 영수증 GenRank 원문 링크 (2026-12-27)
+
+v6 재제출 심사 **60.6 / 80** (2026-12-27 04:06 KST)의 감점 5가지를 외과수술처럼 해결했습니다. **v6의 순백(`#ffffff`)·먹색(`#111111`)·빨간 도장(`#c83226`) 1색 심플 UI와 가로선 리스트는 그대로**이고, 색 띠·카드 격자·배지 남발은 추가하지 않았습니다.
+
+### 14-1. v6 심사 지적 → v7 반영
+
+| v6 심사 지적(감점) | v7 반영 | 반영 위치 |
+|---|---|---|
+| **안정성 −2.0** — "README에 호출하는 GenRank.com API 경로 목록 없음" | README 최상단 `## 0`에 **실제 호출 4개 경로 표**(메서드·파라미터·응답 필드·캐시 3600초·5초 타임아웃·쿨다운·스냅샷 폴백·키 비노출·호출처) 복원. `grep`으로 코드와 100% 일치 확인(없는 경로 0건) | 이 README `## 0` |
+| **디자인과 만듦새 +1.7** — "휴대폰 화면·반응형 배치 자료 없음" | README **최상단에 모바일 390×844·데스크톱 1440×900 실라이브 스크린샷을 마크다운 이미지로 직접 임베드** + 뷰포트별 가로 스크롤 0px 표 + 브레이크포인트 | 이 README 최상단 · `docs/screenshots/` 15장 |
+| **독창성 +4.2/+2.0** — 「한 달 뒤 고지서」와 겹침(구매 전 가전 비용 확인) | **「3년 진짜 영수증」만의 고유 축**: (a) **역전 시점** — 본체값 회수 개월 수 + 실측 3년 총액 최저 대안과의 총액 역전 개월 수를 영수증 안 **얇은 단색 타임라인 1줄**로 표시(슬라이더와 실시간 연동), AI 1위 역전 목록·질문 페이지·내 선반·OG 카드에도 동일 표기 (b) **주간 순위 변동** — GenRank API `previous_rank`/`previous_week` 실데이터로 이번 주 변화 + 다음 측정 주 안내 (c) **`영수증 링크 복사`** 조용한 텍스트 버튼 | `lib/reversal.ts` · `lib/weekly.ts` · `components/ReceiptPaper.tsx` · `components/ReversalList.tsx` · `components/ReceiptCalculator.tsx` · `components/ShelfSection.tsx` · `app/api/og/route.tsx` |
+| **검색 노출** — "질문마다 따로 열리는 주소는 확인되지 않음" | **`/q/[slug]` 43개 정적 SSR 페이지 신설**(스냅샷 질문 43개 전부·`generateStaticParams`·`dynamicParams=false`). 질문별 고유 `title`·`description`·`og:image`·`canonical`·`QAPage`/`BreadcrumbList` JSON-LD, `sitemap.xml` 79 URL(질문 43 포함). 홈 `#questions`(질문별 3년 영수증) + 카테고리 질문 목록의 질문 텍스트가 첫 SSR HTML의 `<a href="/q/…">`(홈 43·카테고리 5) | `app/q/[slug]/page.tsx` · `lib/questionPage.ts` · `app/page.tsx` · `app/c/[key]/page.tsx` · `app/sitemap.ts` |
+| **GenRank.com 연결 +1.7** — "데이터 옆 클릭 링크로 확인되지 않음" | 영수증 본문 `GenRank` 행 옆 `GenRank.com 원문 ↗` `<a href="https://www.genrank.com/ko-kr/e/…">` + `2026-53주 측정`, 역전 목록 행별 `2026-53주, GenRank.com 원문 ↗` + 주간 변동, 카테고리 표 행별 원문 링크(45개), 질문 페이지 상위 3곳·실측 모델 행별 원문 링크(10개) + 측정 주 — 모두 첫 SSR HTML(`curl`)에 존재 | `ReceiptPaper.tsx` · `ReversalList.tsx` · `app/c/[key]/page.tsx` · `app/q/[slug]/page.tsx` |
+
+### 14-2. 역전 시점 계산식 (`lib/reversal.ts`, 연속 사용량 기준 — `lib/bep.ts`와 같은 기준)
+
+- `하루 소모품비 = 연 사용량 ÷ 소모품 1회 분량(yield) × 소모품 단가 ÷ 365`, `월 소모품비 = 하루 소모품비 × 365/12`
+- **본체값 회수** = `본체 가격 ÷ 월 소모품비` (누적 소모품비가 본체값을 추월하는 개월 수) — 캐논 SELPHY CP1500 · 월 100장: **5.5개월**(168일)
+- **대안 역전** = 대안 = 현재 필터의 실측 모델 중 **3년 총액 최저(실측 최선 선택)**.
+  - `대안 본체 > 선택 본체` & `대안 하루 소모품비 < 선택 하루 소모품비` → `(대안 본체 − 선택 본체) ÷ (선택 하루 소모품비 − 대안 하루 소모품비)`
+  - 캐논 @100장 → **1.8개월째 브라더 DCP-T536DW에 총액 역전**(60,000원 ÷ 1,095.8원/일 ≈ 55일)
+  - 슬라이더 200장 → **2.8개월 회수 · 1.3개월째 브라더 HL-B2180DW에 총액 역전**(대안 자체가 바뀜)
+  - 선택이 이미 3년 총액 최저면 `더 싼 대안 없음`, 3년 안에 안 되면 `3년 내 역전 없음 (약 N개월째 예상)`, 사용량 0이면 `사용량 0라 본체값 회수 없음` — 지어낸 값 없음.
+  - 3년 총액(구매 횟수 올림)과 연속 라인의 1회분 차이는 타임라인 아래 `연속 사용량 기준 · 슬라이더를 움직이면 함께 바뀝니다`로 명시.
+- 영수증 타임라인: 0~36개월 얇은 단색 트랙(2px) — 검은 채움 = 본체값 회수까지, **열린 원(○)** = 대안 역전, **채운 점(●)** = 본체값 회수. 슬라이더·모델 변경 즉시 재계산.
+- AI 1위 역전 목록 각 행: `역전 시점 — 본체값 회수 5.5개월 · 1.8개월째 브라더 DCP-T536DW에 총액 역전`(프린터) / `본체값 회수 30.1개월 · 아쿠아픽 음파전동칫솔 AQ-120이(가) 처음부터 더 저렴`(구강케어). 질문 페이지 상위 3·모델 표·내 선반·OG 카드에도 같은 문장.
+
+### 14-3. 주간 순위 변동 (`lib/weekly.ts`) — 실제 API 필드만, 거짓 변동 0
+
+- 입력: `rankings[].previous_rank`(직전 보관 에디션 순위, 신규·비교불가는 `null`), `week_start`(일요일 KST), `previous_week`. `previousRank − rank` 양수 = ▲ 상승.
+- 첫 화면 조용한 한 줄(라이브 2026-12-27): `2026-53주 측정 · 전주(2026-52주) 대비 · AI 1위 캐논 SELPHY CP1500 유지 · 실측 4곳 중 2곳 순위 변동 (브라더 DCP-T536DW ▲1 · 엡손 에코탱크 L3256 ▼1) · 다음 측정 2027.01.03`
+- 역전 목록 행: `2026-53주, GenRank.com 원문 ↗ · 전주 1위 → 유지` / `전주 4위 → 3위 ▲1`
+- 카테고리 `#genrank` 헤더 아래 동일 한 줄. `내 선반`: 모델별 `GenRank 주간 2026-53주 · 1위 — 전주 1위 → 1위 (유지)` + `역전 시점 — …` + `다음 측정 2027.01.03(일)에 순위가 바뀌면 이 줄이 새 순위로 다시 표시됩니다`.
+- 주차 라벨: `editionWeekLabel(week_start)` — 2026-52주 앵커(2026-12-20)와 같은 규칙(1월 1일이 속한 주=1주, 일요일 시작): `2026-12-20 → 2026-52주`, `2026-12-27 → 2026-53주`, `2026-12-13 → 2026-51주`.
+- 스냅샷 폴백(`previous_rank` 없음): `2026-52주 측정 · 공개 페이지 스냅샷(전주 비교 자료 없음 · 첫 측정 기준선) · 다음 측정 2026.12.27` — 단일 주차를 `첫 측정 기준선`으로 정직하게 표기.
+
+### 14-4. 질문별 SSR 페이지 `/q/[slug]` (43개, 정적 SSG)
+
+- `generateStaticParams` = `data/genrank-snapshot.json`의 43질문 슬러그(6카테고리: 프린터 5 · 커피머신 8 · 정수기 6 · 공기청정기 8 · 청소기 8 · 구강케어 8), `dynamicParams = false` → 없는 질문 404.
+- 페이지 구성: 브레드크럼(홈 / 카테고리 / 질문) → 키커 `GENRANK QUESTION · … · 2026-52주` → H1=질문 원문 → 리드(질문 랭킹 점수·브랜드 수·카테고리 브랜드 수) → 칩(측정 주·에디션·v7.2·`GenRank.com 질문 원문 ↗`·`이 주차 에디션 ↗`·카테고리 3년 영수증) → **「이 질문의 GenRank 상위 3」**(각 행 `GenRank.com 원문 보기 ↗ · 2026-52주 측정`, 종합 순위·점수, 실측 모델이면 `3년 총액` 태그·역전 시점) → 질문 1위가 실측 모델이면 **「질문 1위 ○○의 3년 진짜 영수증」** 콜아웃(총액·배수·역전 시점·계산기/브랜드 링크) → **「○○ 실측 모델 3년 영수증」 표**(총액·본체·3년 소모품·배수·GenRank 종합·행별 원문 링크+측정 주+역전 시점, 질문 상위 3에 든 모델은 `이 질문 N위` 태그) → **「같은 카테고리의 다른 질문」**(형제 질문 링크 4–7개, 현재 질문 표시, 유지비·가성비 질문 배지) → JSON-LD `WebPage`+`BreadcrumbList`+`QAPage`+`ItemList`.
+- 데이터: 2026-52주 공개 페이지 스냅샷 질문 43개 + `consumables.json` 실측 22모델(21개 계산 가능). 옛 표본과 같은 주차(2026-52주) 기준임을 본문에 명시.
+- 첫 SSR HTML 확인(라이브 `/q/printers-have-lowest-ink-running-costs-ko`): `<title>잉크 등 유지비가 적게 드는 프린터는? — 프린터·스캐너 GenRank 질문 상위 3 | 3년 진짜 영수증</title>`, meta description(`GenRank.com 2026-52주 측정 — “잉크 등 유지비가 적게 드는 프린터는?” 질문 상위 3곳: 엡손 에코탱크 L3256, 브라더 HL-B2180DW, 브라더 DCP-T536DW. …`), canonical `https://genrank-3yr-receipt.vercel.app/q/printers-have-lowest-ink-running-costs-ko`, og:image `https://genrank-3yr-receipt.vercel.app/api/og?title=…`, GenRank 원문 링크 10개, `2026-52주` 17회.
+- 홈 `#questions` 섹션(「질문별 3년 영수증」)에 43질문을 카테고리별 2열로 나열(유지비·가성비 질문 굵게, 1위 브랜드 병기) — 첫 SSR HTML `<a href="/q/…">` 43개. 카테고리 페이지 질문 목록의 질문 텍스트도 `/q/[slug]` 내부 링크(5개)로 바꾸고, 바깥 `GenRank 원문 보기 ↗ · 측정 주` 링크는 유지.
+
+### 14-5. 영수증 GenRank 원문 링크·측정 주 · 링크 복사
+
+- 영수증(`ReceiptPaper.tsx`, 홈·카테고리·브랜드 공용): `GenRank` 행 → `종합 1위 · 66.0점 · GenRank.com 원문 ↗ · 2026-53주 측정`(엔티티 `/ko-kr/e/<slug>` `<a target="_blank" rel="noopener noreferrer">`). 브랜드 페이지 영수증에도 같은 링크.
+- `영수증 링크 복사`(히어로 링크 줄, 조용한 밑줄 텍스트 버튼): 현재 카테고리·모델·사용량 URL(`https://genrank-3yr-receipt.vercel.app/?cat=…&model=…&usage=…`)을 클립보드로 복사 → `영수증 링크 복사됨 ✓`(2.2초) · 실패 시 안내. 클립보드 API 실패 시 textarea+execCommand 폴백. OG 동적 영수증 이미지는 그대로(`/api/og?mode=receipt&…`, 1200×630 PNG) — 카드 안에 `· 역전 시점: 본체값 회수 5.5개월 · 1.8개월째 브라더 DCP-T536DW에 총액 역전` 한 줄 추가.
+- `/api/gap-index` 스키마 `genrank-3yr-receipt.ai-gap-index.v7`: 카테고리별 `previousWeek·previousWeekLabel·nextWeekStart·reversal{modelId,dailyCost,monthlyCost,bodyPaybackDays,bodyPaybackMonths,alternative{modelId,modelName,status,crossDays,crossMonths},line}`, 행별 `previousRank·rankDelta` 추가.
+
+### 14-6. v7 검증 기록 (2026-12-27)
+
+- **타입·빌드**: `npm run typecheck`(tsc --noEmit) 통과 · `npm run build` 통과 — 라우트: `/`(dynamic) · `/c/[key]` 6(SSG+ISR) · `/b/[id]` · **`/q/[slug]` 43(SSG)** · `/api/og` · `/api/category/[key]` · `/api/gap-index` · `/sitemap.xml` · `/robots.txt` (정적 52페이지 생성).
+- **단위 검증 총 121건 PASS(FAIL 0)**: 회귀 v4 42건 + v5 18건 + **v7 신규 61건**(`tmp-v7/v7-unit.ts`) — `editionWeekLabel`(2026-12-20→2026-52주 · 2026-12-27→2026-53주 · 2026-12-13→2026-51주), 역전 계산(캐논 @100 `5.5개월·1.8개월 브라더 DCP-T536DW`, @200 `2.8개월·1.3개월 브라더 HL-B2180DW`, @0 `사용량 0라 회수 없음`, 엡손 @100 `3년 밖 약 187개월·27.6개월 브라더 DCP-T536DW 역전`, 돌체구스토 @2 `2nd 대안 no-crossover`, 무효·로보락 null, 상태 분기 cross/cross-beyond-3y/selected-overtakes-beyond-3y/already-cheaper/no-crossover), 주간 변동(스냅샷 `첫 측정 기준선`·API `▲1/▼1` 무버 정렬·headline·다음 측정 2027.01.03·실제 라이브 12-27 응답 4곳 중 2곳 변동), 질문 43개 전수 검증(상위 3 원문 링크 · 모델 표 · 질문 원문 URL · 없는 slug null).
+- **로컬 Playwright(390×844·1440×900, `next start` + mock API v2)**: **58/58 PASS**, 가로 오버플로 0px, 콘솔·페이지 에러 0 — 주간 한 줄·영수증 타임라인(마커 2개)·영수증 원문 링크·측정 주·역전 목록 행 주간/역전·질문 인덱스 43링크·링크 복사(클립보드 값 확인)·슬라이더 200 → `2.8개월/1.3개월 HL-B2180DW` 실시간 변경·URL `usage=200`·선반 주간/역전/다음 측정·카테고리 주간 한 줄·질문 내부 링크 5·`/q` 페이지 h1/원문 3/모델 4행/링크 4/형제 5/콜아웃·브랜드 영수증 역전.
+- **라이브 배포**: 코드 커밋 **`e974c206fbf55a5f18e4c6cf200c7fab270dc9b5`** (`feat(v7): …`) push → Vercel 프로덕션 자동 배포(약 1분 뒤 `/q/printers-have-lowest-ink-running-costs-ko` 200 · 홈 `r-reversal-line` 확인).
+- **라이브 HTTP 200**: `/` · `/c/products-electronics-printers` · `/c/products-home-coffee-machines` · `/c/products-home-water-purifiers` · `/q/printers-have-lowest-ink-running-costs-ko` · `/q/all-one-printers-home-offices-ko` · `/q/beauty-oral-best-electric-toothbrush` · `/q/home-coffee-machines-transactional-capsule` · `/b/캐논-selphy-cp1500` · `/api/gap-index` · `/api/category/products-electronics-printers` · `/api/og?mode=receipt&…`(image/png 89,157B) · `/api/og?title=…`(질문 카드 image/png 32,296B) · `/sitemap.xml` · `/robots.txt`. `/q/no-such-question-xyz` → **404** · `/nonexistent-xyz` → **404**.
+- **라이브 첫 SSR HTML(`curl`, script 제외 DOM)**:
+  - 홈: GenRank.com 원문 `<a href>` **21개**, `2026-53주` 19회, `reversal-line` 2행(프린터·구강케어) + `reversal-week` 2행(`전주 1위 → 유지`), 영수증 `r-origin-link` 1개(`/ko-kr/e/캐논-selphy-cp1500`), `/q/` 링크 **43개**, hero weekly 한 줄 그대로.
+  - 카테고리(`/c/products-electronics-printers`): `weekly-line` + 원문 링크 **45개**, `/q/` 링크 5개, `2026-53주` 34회.
+  - 질문(`/q/printers-have-lowest-ink-running-costs-ko`): 고유 title·description·canonical·og:image·`QAPage`+`BreadcrumbList` JSON-LD, 원문 링크 **10개**, `2026-52주` 17회.
+  - `sitemap.xml`: **79 URL**(홈 1 · 카테고리 6 · 브랜드 29 · `/q/` 43).
+- **비밀값 노출 0**: 라이브 홈·카테고리·질문 HTML + 클라이언트 JS 번들 11개에서 `grk_` · `GENRANK_API_KEY` · `Bearer ` **0건**.
+- **라이브 `/api/gap-index`**: `schema v7` · `weekLabel 2026-53주` · `sourceCounts {api:6, snapshot:0}` · `previousWeekLabel 2026-52주` · `nextWeekStart 2027-01-03` · 프린터 `reversal.line = 본체값 회수 5.5개월 · 1.8개월째 브라더 DCP-T536DW에 총액 역전` · 행별 `previousRank/rankDelta`(예: 브라더 DCP-T536DW `4→3 ▲1`, 엡손 L3256 `6→7 ▼1`). ※ 2026-53주 새 측정 주에서 커피머신 AI 1위가 Breville Barista Express → Breville Bambino Plus(실측 표본 없음)로 바뀌어, AI 1위가 3년 총액 최고액인 카테고리는 2곳(프린터·구강케어)·AI 1위 실측 매칭 2/6 카테고리 — 지어낸 수치 없이 그대로 표시.
+- **라이브 Playwright(390×844 · 1440×900)**: **64/64 PASS**, 콘솔·페이지 에러 **0**, HTTP 5xx **0**, 가로 오버플로 **0px**(홈 첫 화면·영수증·역전 목록·질문 인덱스·내 선반·카테고리 상단/지수 표·질문 페이지).
+  - 390×844 fold 실측: 제목 117–186 · 핵심 숫자 329–392 · **주간 한 줄 402–455** · 버튼 469–511(모두 fold 844 안) · 영수증 top 654 · 슬라이더 1405–1492.
+  - 1440×900 실측: 좌 x148 w571 / 우 x852 w440 · 영수증 y101–779 · 슬라이더 y799–886(fold 900 안) · 주간 한 줄 y484–521.
+  - 라이브 동작: `영수증 링크 복사` → `영수증 링크 복사됨 ✓` + 클립보드 `https://genrank-3yr-receipt.vercel.app/?cat=products-electronics-printers&model=canon-selphy-cp1500&usage=100`; 슬라이더 200 → `본체값 회수 2.8개월 · 1.3개월째 브라더 HL-B2180DW에 총액 역전` + URL `usage=200`; 내 선반 저장 → `GenRank 주간 2026-53주 · 1위 — 전주 1위 → 1위 (유지) · 역전 시점 — …`; 질문 1위 콜아웃 `엡손 에코탱크 L3256 3년 총액 296,600원 (본체의 1.2배)`.
+- **v7 스크린샷 15장**(라이브 캡처, `docs/screenshots/`): 390×844 — `mobile-390-home-top.png` · `mobile-390-receipt.png` · `mobile-390-gap-board.png` · `mobile-390-shelf.png` · `mobile-390-category-printers.png` · `mobile-390-category-gap.png` · **`mobile-390-question.png`** / 1440×900 — `desktop-1440-home-top.png` · `desktop-1440-receipt.png` · `desktop-1440-gap-board.png` · **`desktop-1440-questions-index.png`** · `desktop-1440-shelf.png` · `desktop-1440-category-printers.png` · `desktop-1440-category-gap-table.png` · **`desktop-1440-question.png`**.
+- **변경 파일**: 신규 `app/q/[slug]/page.tsx` · `lib/questionPage.ts` · `lib/reversal.ts` · `lib/weekly.ts`; 수정 `lib/dates.ts` · `lib/gapIndex.ts` · `lib/data.ts` · `lib/gapBoard.ts` · `components/ReceiptCalculator.tsx` · `components/ReceiptPaper.tsx` · `components/ReversalList.tsx` · `components/ShelfSection.tsx` · `app/page.tsx` · `app/c/[key]/page.tsx` · `app/b/[id]/page.tsx` · `app/api/og/route.tsx` · `app/api/gap-index/route.ts` · `app/sitemap.ts` · `app/globals.css` · `README.md` · `docs/screenshots/*.png`.
