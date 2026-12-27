@@ -7,6 +7,7 @@ import { BepPanel } from '@/components/BepPanel';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { FlipCard } from '@/components/FlipCard';
 import { LinkifiedText } from '@/components/LinkifiedText';
+import { PassbookExperience } from '@/components/PassbookExperience';
 import { ReceiptPaper } from '@/components/ReceiptPaper';
 import { ShareModal } from '@/components/ShareModal';
 import { useShelf } from '@/components/useShelf';
@@ -23,6 +24,7 @@ import { getPurchaseLink } from '@/lib/purchase-links';
 import { computeReversal } from '@/lib/reversal';
 import { computeShelfStatus, shelfItemId } from '@/lib/shelf';
 import { buildReceiptSummary } from '@/lib/receipt-text';
+import type { ResultsFactBundle } from '@/lib/resultsFacts';
 import type { ConsumablesCategory } from '@/lib/types';
 import { genrankEntityUrl } from '@/lib/urls';
 import { summarizeWeekly } from '@/lib/weekly';
@@ -76,6 +78,8 @@ export interface ReceiptCalculatorProps {
   datasetPlaceholder: boolean;
   issuedOn: string;
   mode: 'home' | 'category';
+  /** v8 — honest counts from the 5th GenRank API endpoint `/questions/results` (home only). */
+  facts?: ResultsFactBundle | null;
   /** Server-rendered blocks placed between the first screen and the model list (home: AI 1위 역전 목록). */
   children?: ReactNode;
 }
@@ -90,6 +94,7 @@ export function ReceiptCalculator({
   datasetPlaceholder,
   issuedOn,
   mode,
+  facts = null,
   children,
 }: ReceiptCalculatorProps) {
   const [catKey, setCatKey] = useState(initialCategoryKey);
@@ -497,55 +502,69 @@ export function ReceiptCalculator({
 
   return (
     <>
-      <section className={`hero studio-hero ${mode === 'category' ? 'is-category' : ''}`} id="top">
+      {mode === 'home' ? (
+        <PassbookExperience
+          tabs={tabs}
+          glyphs={Object.fromEntries(Object.entries(bundles).map(([k, b]) => [k, b.config.glyph]))}
+          catKey={catKey}
+          onSelectCategory={switchCategory}
+          config={config}
+          category={category}
+          quote={selectedQuote}
+          visibleQuotes={visibleQuotes}
+          usage={usage}
+          period={period}
+          horizonYears={horizonYears}
+          reversal={reversal}
+          weekly={weekly}
+          view={view}
+          matches={matches}
+          facts={facts}
+          purchaseDate={shelfEntry?.purchaseDate ?? localToday}
+        />
+      ) : null}
+
+      <section
+        className={`hero studio-hero ${mode === 'category' ? 'is-category' : 'is-calc'}`}
+        id={mode === 'home' ? 'calc' : 'top'}
+      >
         <div className="hero-grid">
           <div className="hero-left">
             {mode === 'home' ? (
               <>
-                <p className="hero-situation">결제 전날 밤, 프린터·커피머신·칫솔 사기 직전.</p>
-                <h1 className="hero-title">
-                  AI 추천 1위,
-                  <br />
-                  3년 뒤 얼마?
-                </h1>
+                <p className="hero-situation">
+                  3년 영수증 계산표 · {view?.weekLabel ?? '—'} 측정 · {usageLabelFull} {formatInt(usage)}
+                  {unit} 기준
+                </p>
+                <h2 className="hero-title calc-title">{selectedQuote.model.name} 3년 진짜 영수증</h2>
               </>
             ) : (
-              <p className="hero-situation">
-                GenRank {view?.weekLabel ?? '—'} · {usageLabelFull} {formatInt(usage)}
-                {unit} · {horizonYears}년 총액
-              </p>
-            )}
+              <>
+                <p className="hero-situation">
+                  GenRank {view?.weekLabel ?? '—'} · {usageLabelFull} {formatInt(usage)}
+                  {unit} · {horizonYears}년 총액
+                </p>
 
-            <div className="cat-tabs" role="tablist" aria-label="카테고리 선택">
-              {tabs.map((tab) => {
-                const active = tab.key === catKey;
-                const iconGlyph = (bundles[tab.key] ?? bundle).config.glyph;
-                return mode === 'home' ? (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    className={`cat-tab ${active ? 'active' : ''}`}
-                    onClick={() => switchCategory(tab.key)}
-                  >
-                    <CategoryIcon glyph={iconGlyph} size={16} />
-                    <span>{tab.tabLabel}</span>
-                  </button>
-                ) : (
-                  <Link
-                    key={tab.key}
-                    role="tab"
-                    aria-selected={active}
-                    className={`cat-tab ${active ? 'active' : ''}`}
-                    href={`/c/${tab.key}`}
-                  >
-                    <CategoryIcon glyph={iconGlyph} size={16} />
-                    <span>{tab.tabLabel}</span>
-                  </Link>
-                );
-              })}
-            </div>
+                <div className="cat-tabs" role="tablist" aria-label="카테고리 선택">
+                  {tabs.map((tab) => {
+                    const active = tab.key === catKey;
+                    const iconGlyph = (bundles[tab.key] ?? bundle).config.glyph;
+                    return (
+                      <Link
+                        key={tab.key}
+                        role="tab"
+                        aria-selected={active}
+                        className={`cat-tab ${active ? 'active' : ''}`}
+                        href={`/c/${tab.key}`}
+                      >
+                        <CategoryIcon glyph={iconGlyph} size={16} />
+                        <span>{tab.tabLabel}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </>
+            )}
 
             <div className="hero-model-line">
               <button

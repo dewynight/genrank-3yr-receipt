@@ -12,11 +12,13 @@ export const metadata: Metadata = {
     template: '%s | 3년 진짜 영수증',
   },
   description:
-    'GenRank 카테고리 종합 1위와 유지비 질문 1위가 6개 중 5개 카테고리에서 다릅니다. 프린터·커피머신·정수기·공기청정기·청소기·전동칫솔의 본체값에 잉크·캡슐·필터·칫솔모를 3년치로 붙인 열전사 영수증, 내 가전 선반, .ics 교체 알림, 손익분기 역전일(BEP), 주간 AI 괴리 지수. Source: GenRank.com',
+    '결제 전날 밤, 3년 뒤 내 통장에 찍힌 소모품 자동이체 문자를 먼저 받아 봅니다. GenRank.com AI 추천 순위와 공식몰 실측 가격으로 3년 총액을 계산하고, AI 답 원문에서 직접 센 사실(43질문 258편 중 3년 총액을 계산한 답 0편 · 캐논 SELPHY CP1500 추천 5/6편 중 RP-108 가격 적은 답 0편)을 보여 줍니다. 프린터·커피머신·정수기·공기청정기·청소기·전동칫솔. Source: GenRank.com',
   applicationName: '3년 진짜 영수증',
   authors: [{ name: '3년 진짜 영수증' }],
   keywords: [
     '3년 진짜 영수증',
+    '자동이체 문자',
+    '3년 뒤 내 통장',
     '소모품 비용',
     '3년 총비용',
     'TCO',
@@ -37,9 +39,9 @@ export const metadata: Metadata = {
     locale: 'ko_KR',
     siteName: '3년 진짜 영수증',
     url: '/',
-    title: '3년 진짜 영수증 — 본체만 보고 샀을 때, 3년 뒤 영수증은 다르다',
+    title: '3년 진짜 영수증 — 3년 뒤 내 통장에 찍힌 자동이체 문자',
     description:
-      'GenRank 카테고리 종합 1위(전체 질문 합산)와 유지비 질문 1위가 6개 중 5개 카테고리에서 다릅니다. 본체값 + 소모품 × 3년을 공개 판매처 가격으로 계산합니다. Source: GenRank.com',
+      '결제 전날 밤, 3년 뒤 통장에 찍힐 소모품 자동이체 문자를 먼저 받아 봅니다. GenRank.com AI 추천 순위 × 공식몰 실측 3년 총액. Source: GenRank.com',
     images: [
       {
         url: '/api/og',

@@ -78,6 +78,18 @@ export function formatKstTime(iso: string | null | undefined): string {
 export const HORIZON_DAYS_3Y = 3 * 365;
 
 /**
+ * Sunday (KST) that starts the current GenRank.com measurement week, as YYYY-MM-DD.
+ * A GenRank.com week starts Sunday 00:00 KST, so 2026-12-28 (Mon) → 2026-12-27 (Sun).
+ */
+export function kstWeekStartIso(now: Date = new Date()): string {
+  const today = kstTodayIso(now);
+  const [y, m, d] = today.split('-').map(Number);
+  const utc = Date.UTC(y, m - 1, d);
+  const dow = new Date(utc).getUTCDay(); // 0 = Sunday
+  return utcMsToIso(utc - dow * DAY_MS);
+}
+
+/**
  * GenRank edition label for a Sunday week start, e.g. 2026-12-20 → "2026-52주", 2026-12-27 → "2026-53주".
  * Week 1 is the Sunday on or before January 1. This matches the 2026-52주 snapshot edition whose
  * week_start is 2026-12-20 (the public GenRank.com page label captured on 2026-12-24).

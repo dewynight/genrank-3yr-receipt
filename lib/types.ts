@@ -85,6 +85,56 @@ export interface QuestionHistoryResponse {
   entities: QuestionHistoryEntity[];
 }
 
+/* ------------------ Question results (raw AI answers, 5th endpoint) ------------------ */
+
+export interface QuestionResultsModel {
+  model_id: string;
+  name: string;
+  provider?: string;
+  weight?: number;
+  web_search?: boolean;
+  collection?: string;
+}
+
+export interface QuestionResultResponse {
+  model_id: string;
+  measured_at?: string | null;
+  week_start: string;
+  route?: string | null;
+  search_location?: string | null;
+  response_text: string;
+  entities?: unknown[];
+  citations?: unknown[];
+  status?: 'ok' | 'empty' | 'failed' | string;
+}
+
+export interface QuestionResultItem {
+  question: {
+    id: string;
+    slug: string;
+    text: string;
+    status: 'active' | 'retired' | string;
+    replaced_by?: string | null;
+    region_id?: string | null;
+    intent?: string | null;
+    topic?: string | null;
+    categories: string[];
+  };
+  week_start: string;
+  methodology_version: string;
+  models: QuestionResultsModel[];
+  responses: QuestionResultResponse[];
+  cells_4w?: unknown;
+  entities?: unknown[];
+}
+
+export interface QuestionResultsResponse {
+  meta: GenRankMeta;
+  results: QuestionResultItem[];
+  missing?: string[];
+  unchanged?: string[];
+}
+
 export interface EntitySiteLink {
   domain: string;
   rank: number;

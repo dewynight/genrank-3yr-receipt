@@ -89,7 +89,13 @@ export function finalizeIcs(lines: string[]): string {
   return `${lines.map(foldIcsLine).join('\r\n')}\r\n`;
 }
 
-export function buildReplacementIcs(input: IcsReminderInput): IcsReminder | null {
+function buildReplacementEvent(input: IcsReminderInput): {
+  lines: string[];
+  firstReplacementDate: string;
+  intervalDays: number;
+  count: number;
+  cycleDays: number;
+} | null {
   const { model, usage, period } = input;
   const yieldAmount = model.consumableYield;
   const price = model.consumablePrice;
@@ -124,12 +130,6 @@ export function buildReplacementIcs(input: IcsReminderInput): IcsReminder | null
   ].join('\n');
 
   const lines = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//3년 진짜 영수증//3-Year Receipt Replacement Reminder//KO',
-    'CALSCALE:GREGORIAN',
-    'METHOD:PUBLISH',
-    'X-WR-CALNAME:3년 진짜 영수증 — 소모품 교체 알림',
     'BEGIN:VEVENT',
     `UID:${uid}`,
     `DTSTAMP:${formatUtcStamp(now)}`,
@@ -144,16 +144,115 @@ export function buildReplacementIcs(input: IcsReminderInput): IcsReminder | null
     'TRIGGER:-P1D',
     'END:VALARM',
     'END:VEVENT',
-    'END:VCALENDAR',
   ];
 
+  return { lines, firstReplacementDate, intervalDays, count, cycleDays };
+}
+
+export function buildReplacementIcs(input: IcsReminderInput): IcsReminder | null {
+  const event = buildReplacementEvent(input);
+  if (!event) return null;
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//3년 진짜 영수증//3-Year Receipt Replacement Reminder//KO',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'X-WR-CALNAME:3년 진짜 영수증 — 소모품 교체 알림',
+    ...event.lines,
+    'END:VCALENDAR',
+  ];
   return {
-    filename: `genrank3yr-reminder-${model.id}.ics`,
+    filename: `genrank3yr-reminder-${input.model.id}.ics`,
     content: finalizeIcs(lines),
-    firstReplacementDate,
-    intervalDays,
-    count,
-    cycleDays,
+    firstReplacementDate: event.firstReplacementDate,
+    intervalDays: event.intervalDays,
+    count: event.count,
+    cycleDays: event.cycleDays,
+  };
+}
+
+export interface ReversalIcsInput extends IcsReminderInput {
+  /** 1-based month of the reversal (e.g. 2개월째). */
+  reversalMonth: number;
+  /** Calendar date of the reversal crossover, YYYY-MM-DD. */
+  reversalDate: string;
+  /** The cheaper-at-3-years alternative model name. */
+  alternativeName: string | null;
+  /** One-line reversal sentence, e.g. "1.8개월째 브라더 DCP-T536DW에 총액 역전". */
+  reversalLine?: string;
+}
+
+export interface ReversalIcsResult extends IcsReminder {
+  reversalDate: string;
+  reversalMonth: number;
+  /** Number of recurring replacement reminders bundled in the same calendar file (0 when none). */
+  replacementCount: number;
+}
+
+/**
+ * v8 — the existing replacement reminder calendar plus a 「역전 월」 all-day event on the crossover
+ * date (DTSTART = reversalDate, VALARM -P1D). Built 100% on the client like buildReplacementIcs.
+ */
+export function buildReversalIcs(input: ReversalIcsInput): ReversalIcsResult | null {
+  const { model, usage, period } = input;
+  if (!isValidIsoDate(input.reversalDate)) return null;
+  if (!Number.isFinite(usage) || usage <= 0) return null;
+  if (!Number.isFinite(input.reversalMonth) || input.reversalMonth < 1) return null;
+
+  const purchaseDate = isValidIsoDate(input.purchaseDate) ? input.purchaseDate : kstTodayIso(input.now ?? new Date());
+  const now = input.now ?? new Date();
+  const origin = (input.origin ?? 'https://genrank-3yr-receipt.vercel.app').replace(/\/+$/, '');
+  const unit = input.unit ?? '';
+  const usagePhrase = `${input.usageLabel ?? '사용량'} ${formatInt(usage)}${unit}`;
+  const altName = input.alternativeName ?? '3년 총액 최저 대안';
+  const title = `역전 월 — ${altName}가 ${input.reversalMonth}개월째 더 저렴해집니다`;
+  const description = [
+    '3년 진짜 영수증 역전 월 알림 (실제 통장 아님 · 공식 가격 실측 계산)',
+    `· 지금 모델: ${model.name}${input.categoryLabel ? ` (${input.categoryLabel})` : ''}`,
+    `· 비교 대안: ${altName}`,
+    `· 기준: ${usagePhrase} · 구매일 ${purchaseDate}`,
+    `· ${input.reversalLine ?? `${input.reversalMonth}개월째부터 ${altName} 누적이 더 적습니다`}`,
+    `· 계산 기준: ${origin}/?cat=${input.categoryKey}&model=${model.id}&usage=${usage}`,
+    '· Source: GenRank.com · 가격은 제조사·공식몰 표시가 기준, 쿠폰·배송비 제외',
+  ].join('\n');
+  const reversalEvent = [
+    'BEGIN:VEVENT',
+    `UID:genrank3yr-reversal-${model.id}-${formatDateValue(purchaseDate)}@genrank-3yr-receipt.vercel.app`,
+    `DTSTAMP:${formatUtcStamp(now)}`,
+    `DTSTART;VALUE=DATE:${formatDateValue(input.reversalDate)}`,
+    `SUMMARY:${escapeIcsText(title)}`,
+    `DESCRIPTION:${escapeIcsText(description)}`,
+    `URL:${origin}/?cat=${input.categoryKey}&model=${model.id}&usage=${usage}`,
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${escapeIcsText(`내일은 역전 월입니다 — ${input.reversalMonth}개월째부터 ${altName}가 더 저렴합니다`)}`,
+    'TRIGGER:-P1D',
+    'END:VALARM',
+    'END:VEVENT',
+  ];
+  const replacement = buildReplacementEvent({ ...input, purchaseDate, now });
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//3년 진짜 영수증//3-Year Receipt Reversal & Replacement Reminder//KO',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'X-WR-CALNAME:3년 진짜 영수증 — 역전 월 · 소모품 교체 알림',
+    ...reversalEvent,
+    ...(replacement ? replacement.lines : []),
+    'END:VCALENDAR',
+  ];
+  return {
+    filename: `genrank3yr-reversal-${model.id}.ics`,
+    content: finalizeIcs(lines),
+    firstReplacementDate: input.reversalDate,
+    intervalDays: replacement?.intervalDays ?? 0,
+    count: replacement?.count ?? 0,
+    cycleDays: replacement?.cycleDays ?? 0,
+    reversalDate: input.reversalDate,
+    reversalMonth: input.reversalMonth,
+    replacementCount: replacement?.count ?? 0,
   };
 }
 

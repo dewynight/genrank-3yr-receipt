@@ -11,6 +11,7 @@ import { PRICE_BASIS_LABEL } from '@/lib/copy';
 import { CONSUMABLES, HORIZON_YEARS, getConsumablesCategory, isPlaceholderData } from '@/lib/consumables';
 import { curatedMatchesForCategory, getCategoryView, type CategoryView } from '@/lib/data';
 import { loadGapBoard } from '@/lib/gapBoard';
+import { loadResultsFacts } from '@/lib/resultsData';
 import { formatInt, formatWon } from '@/lib/format';
 import { rankEntityNote, sameName } from '@/lib/match';
 import { buildReceiptDescription, buildReceiptTitle } from '@/lib/receipt-text';
@@ -64,7 +65,12 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   }
   const input = { config: st.config, category: st.category, quote: st.quote, usage: st.usage, view: st.view };
   const title = buildReceiptTitle(input);
-  const description = buildReceiptDescription(input);
+  const facts = await loadResultsFacts();
+  const factSuffix =
+    facts.photoPrinter && facts.compare && st.modelId === facts.compare.aiTopId
+      ? ` AI 답 ${facts.photoPrinter.answers}편 중 ${facts.photoPrinter.cp1500Answers}편이 이 제품을 추천했고 RP-108 가격(${formatInt(facts.photoPrinter.cartridgePriceWon)}원)을 적은 답은 ${facts.photoPrinter.cartridgePriceAnswers}편.`
+      : '';
+  const description = `${buildReceiptDescription(input)}${factSuffix}`;
   const query = buildReceiptQuery(st.catKey, st.modelId, st.usage, true);
   const ogUrl = buildOgReceiptUrl(st.catKey, st.modelId, st.usage);
   // Only non-default states (other category/model/usage) get a self-canonical URL; the default home is "/".
@@ -164,6 +170,8 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
 
   // Weekly AI 착각 지수 board + BEP summary at each category's default usage (single source · lib/gapBoard.ts).
   const gapData = await loadGapBoard();
+  // v8 — honest counts from the raw AI answers: 5th GenRank API endpoint GET /questions/results.
+  const resultsFacts = await loadResultsFacts();
   const gapCategories = gapData.categories;
   const gapBoard = gapData.board;
   // v7 — weekly rank movement per category (real API previous_rank; honest baseline when snapshot).
@@ -221,7 +229,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
         operatingSystem: 'Web',
         inLanguage: 'ko',
         description:
-          '본체 가격만 보면 놓치는 3년 소모품 비용을 GenRank.com AI 추천 순위와 공개 판매처 가격으로 계산해 열전사 영수증으로 보여 줍니다.',
+          '본체 가격만 보면 놓치는 3년 소모품 비용을 GenRank.com AI 추천 순위와 공개 판매처 가격으로 계산해 열전사 영수증으로 보여 줍니다. 3년 뒤 내 통장에 찍힌 자동이체 문자 36개월 체험과 AI 답 원문 집계도 함께 보여 줍니다.',
         isBasedOn: {
           '@type': 'Dataset',
           name: 'GenRank.com AI 추천 지수 (한국 인덱스)',
@@ -256,6 +264,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
         datasetPlaceholder={placeholder}
         issuedOn={CONSUMABLES.generatedAt}
         mode="home"
+        facts={resultsFacts}
       >
         <ReversalList categories={gapCategories} board={gapBoard} />
       </ReceiptCalculator>
@@ -376,6 +385,17 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
             <span>
               <strong>투명한 가정</strong> — 모든 모델의 출처·가정·수집일을 접어 둔 &lsquo;가격 출처 · 계산 가정&rsquo;에서 펼쳐
               볼 수 있고, 재현 URL과 요약 문구로 같은 가정을 공유할 수 있습니다.
+            </span>
+          </li>
+          <li>
+            <span className="step-no">05</span>
+            <span>
+              <strong>AI 답 원문 직접 집계</strong> — GenRank.com API v2 <code>GET /questions/results</code>(43개 질문 × AI{' '}
+              {resultsFacts.answersPerQuestion || 6}곳 = {formatInt(resultsFacts.totals.answers)}편, 측정 주{' '}
+              {resultsFacts.weekStart ?? '—'})의 답 원문에서 유지비·소모품 단어 {formatInt(resultsFacts.totals.keywordMentions)}편(
+              {resultsFacts.totals.keywordMentionsPct}%), 금액 {formatInt(resultsFacts.totals.amountMentions)}편(
+              {resultsFacts.totals.amountMentionsPct}%), 3년 총액 계산 {resultsFacts.totals.threeYearTotalAnswers}편을 문자열
+              규칙으로 직접 셉니다. 모든 수치 옆에 GenRank.com 원문 링크와 측정 주를 답니다.
             </span>
           </li>
         </ol>

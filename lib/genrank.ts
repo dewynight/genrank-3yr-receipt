@@ -8,6 +8,7 @@ import type {
   EntityOverviewResponse,
   Language,
   QuestionHistoryResponse,
+  QuestionResultsResponse,
 } from './types';
 
 /**
@@ -258,7 +259,7 @@ async function fetchUpstream<T>(path: string, params: QueryParams): Promise<T> {
 export async function genrankGet<T>(
   path: string,
   params: QueryParams,
-  options?: { revalidate?: number },
+  options?: { revalidate?: number; cacheKeyExtra?: string },
 ): Promise<GenRankResult<T>> {
   if (!getConfiguredKey()) {
     throw new GenRankError(
@@ -293,7 +294,7 @@ export async function genrankGet<T>(
         revalidateSeconds: revalidate,
       };
     },
-    ['genrank-v2', GENRANK_BASE_URL, path, JSON.stringify(entries)],
+    ['genrank-v2', GENRANK_BASE_URL, path, JSON.stringify(entries), options?.cacheKeyExtra ?? ''],
     { revalidate },
   );
 
@@ -352,4 +353,31 @@ export async function getEntityOverview(
   return genrankGet<EntityOverviewResponse>(`/entities/${encodePathPart(idOrSlug)}/overview`, {
     language,
   });
+}
+
+/**
+ * v8 — the 5th endpoint: GET /questions/results?slugs=<up to 50 slugs>&language=ko
+ * Raw AI answers per model for the latest measured week. GenRank counts each returned question
+ * toward the daily quota (43 questions = 43 units), so the caller caches it per measurement week
+ * (`revalidate` 7 days + a cache key that changes with the KST week start).
+ */
+export const QUESTION_RESULTS_WEEKLY_REVALIDATE = 7 * 24 * 60 * 60;
+
+export async function getQuestionResults(
+  slugs: string[],
+  {
+    language = 'ko',
+    revalidate = QUESTION_RESULTS_WEEKLY_REVALIDATE,
+    cacheKeyExtra = '',
+  }: { language?: Language; revalidate?: number; cacheKeyExtra?: string } = {},
+): Promise<GenRankResult<QuestionResultsResponse>> {
+  const list = Array.from(new Set((slugs ?? []).map((s) => s.trim()).filter(Boolean)));
+  if (list.length === 0 || list.length > 50) {
+    throw new GenRankError('VALIDATION_ERROR', 'slugs는 1개 이상 50개 이하여야 합니다.', 400);
+  }
+  return genrankGet<QuestionResultsResponse>(
+    '/questions/results',
+    { language, slugs: list.join(',') },
+    { revalidate, cacheKeyExtra },
+  );
 }
