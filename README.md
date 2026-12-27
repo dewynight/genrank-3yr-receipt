@@ -1,12 +1,28 @@
 # 3년 진짜 영수증 — AI 추천 1위는, 3년 영수증에선 최고액이었다
 
-**v7 라이브 스크린샷 — 모바일 390×844 홈 첫 화면** (2026-53주 측정 · 전주 대비 순위 변동 한 줄 · 핵심 숫자 · 버튼 2개 · 영수증 상단)
+본체 가격만 보면 놓치는 3년 소모품 비용을 GenRank.com 주간 AI 추천 순위·점수와 공식몰 실측 가격으로 계산해 「AI 착각 지수」와 열전사 영수증으로 보여 주는 Next.js 16 웹앱 **「3년 진짜 영수증」**입니다(GenRank 개발 트랙 0612). 라이브: **https://genrank-3yr-receipt.vercel.app/**
 
-![모바일 390×844 홈 첫 화면](docs/screenshots/mobile-390-home-top.png)
+**실행 방법** — `.env.local`에 `GENRANK_API_KEY=<발급받은_키>` 설정(무료 발급 https://www.genrank.com/api-key · 서버 전용 키, **실제 키 커밋 금지**):
+```bash
+npm install
+echo 'GENRANK_API_KEY=<발급받은_키>' >> .env.local
+npm run dev   # 또는 npm run build && npm start
+```
 
-**v7 라이브 스크린샷 — 데스크톱 1440×900 홈 첫 화면** (2단 히어로 · 핵심 숫자 + 심플 열전사 영수증 1장 · 역전 시점 타임라인 · 사용량 슬라이더)
+**쓰는 GenRank.com API v2 경로** (베이스 `https://www.genrank.com/api/v2`, `lib/genrank.ts`와 100% 일치한 이 4개만 호출): `GET /categories/{key}/rankings` · `GET /categories/{key}/questions` · `GET /questions/{slug}/history` · `GET /entities/{idOrSlug}/overview` — 모두 `language=ko`, `Authorization: Bearer $GENRANK_API_KEY`(서버 전용), 1시간 캐시·5초 타임아웃, 실패 시 공개 스냅샷 폴백
 
-![데스크톱 1440×900 홈 첫 화면](docs/screenshots/desktop-1440-home-top.png)
+![화면 자료 — 라이브 스크린샷 모바일 390×844 홈 첫 화면](https://raw.githubusercontent.com/dewynight/genrank-3yr-receipt/main/docs/screenshots/mobile-390-home-top.png)
+![화면 자료 — 라이브 스크린샷 데스크톱 1440×900 홈 첫 화면](https://raw.githubusercontent.com/dewynight/genrank-3yr-receipt/main/docs/screenshots/desktop-1440-home-top.png)
+
+- **레이아웃**: 순백(`#ffffff`) 바탕·먹색(`#111111`) 텍스트·빨간 도장(`#c83226`) 1색 레이아웃에 가로선 리스트 — 모바일 390px 가로 스크롤 **0px**(데스크톱 1440px도 0px), 콘솔 에러 0.
+- **첫 화면 구성**: 역전 시점 타임라인(`본체값 회수 5.5개월 · 1.8개월째 브라더 DCP-T536DW에 총액 역전`) + 주간 순위 변동 한 줄(`2026-53주 측정 · 전주(2026-52주) 대비 · 실측 4곳 중 2곳 순위 변동`).
+
+---
+
+## 상세 소개 — v7 라이브 스크린샷 실측·뷰포트별 가로 스크롤·반응형
+
+- **v7 라이브 스크린샷 — 모바일 390×844 홈 첫 화면** (2026-53주 측정 · 전주 대비 순위 변동 한 줄 · 핵심 숫자 · 버튼 2개 · 영수증 상단) — `docs/screenshots/mobile-390-home-top.png`
+- **v7 라이브 스크린샷 — 데스크톱 1440×900 홈 첫 화면** (2단 히어로 · 핵심 숫자 + 심플 열전사 영수증 1장 · 역전 시점 타임라인 · 사용량 슬라이더) — `docs/screenshots/desktop-1440-home-top.png`
 
 | 뷰포트 | 화면 | 가로 스크롤 `scrollWidth − innerWidth` | 콘솔·페이지 에러 |
 |---|---|---:|---:|
