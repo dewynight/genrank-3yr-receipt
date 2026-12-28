@@ -11,6 +11,7 @@ import type { CategoryView } from '@/lib/data';
 import { addDays } from '@/lib/dates';
 import { formatInt, formatWon } from '@/lib/format';
 import { buildReversalIcs, downloadIcs } from '@/lib/ics';
+import { eulReulFor, igaFor } from '@/lib/josa';
 import { buildPassbookPlan, monthLabel, withdrawalNoun, type PassbookMonth } from '@/lib/passbook';
 import type { ResultsFactBundle } from '@/lib/resultsFacts';
 import type { ReversalMoment } from '@/lib/reversal';
@@ -284,9 +285,10 @@ export function PassbookExperience({
   const handleReversalIcs = useCallback(() => {
     if (!plan || typeof window === 'undefined') return;
     if (plan.reversalMonth === null) {
+      const altName = shortAltName(plan.altModelName);
       setNotice(
         plan.altCheaperFromStart
-          ? `「${shortAltName(plan.altModelName)}」이(가) 처음부터 더 저렴해 3년 안에 뒤집히는 달이 없습니다.`
+          ? `「${altName}」${igaFor(altName)} 처음부터 더 저렴해 3년 안에 뒤집히는 달이 없습니다.`
           : '이 조합은 3년 안에 누적 순위가 뒤집히지 않아 역전 월 알림을 만들 수 없습니다.',
       );
       return;
@@ -379,7 +381,7 @@ export function PassbookExperience({
         </h1>
         <p className="pb-situation">
           {config.tabLabel === '프린터' ? '결제 전날 밤, 프린터 사기 직전. ' : '결제 전날 밤. '}
-          <strong>{quote.model.name}</strong>을(를) 사면 36개월 동안 {noun} 알림이 이렇게 도착합니다.
+          <strong>{quote.model.name}</strong>{`${eulReulFor(quote.model.name)} 사면 36개월 동안 ${noun} 알림이 이렇게 도착합니다.`}
         </p>
 
         {factLineAvailable && facts?.photoPrinter && facts.compare ? (
@@ -612,7 +614,7 @@ export function PassbookExperience({
               <p className="pb-reversal-summary is-none">
                 {plan.altModelName
                   ? plan.altCheaperFromStart
-                    ? `3년 내내 ${altShort}이(가) 더 저렴 — 뒤집히는 달 없음 (3년 ${formatWon(plan.selectedTotal)} vs ${
+                    ? `3년 내내 ${altShort}${igaFor(altShort)} 더 저렴 — 뒤집히는 달 없음 (3년 ${formatWon(plan.selectedTotal)} vs ${
                         plan.altTotal !== null ? formatWon(plan.altTotal) : '—'
                       })`
                     : `3년 안에 순위가 뒤집히지 않음 (3년 ${formatWon(plan.selectedTotal)} vs ${

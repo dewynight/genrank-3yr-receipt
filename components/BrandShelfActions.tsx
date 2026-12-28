@@ -7,6 +7,7 @@ import { useShelf } from '@/components/useShelf';
 import { formatInt, formatWon } from '@/lib/format';
 import { kstTodayIso } from '@/lib/dates';
 import { buildReplacementIcs, downloadIcs } from '@/lib/ics';
+import { eulReulFor } from '@/lib/josa';
 import { getPurchaseLink } from '@/lib/purchase-links';
 import { computeShelfStatus, resolveCategoryModel, shelfItemId } from '@/lib/shelf';
 import type { UsagePeriod } from '@/lib/types';
@@ -57,8 +58,8 @@ export function BrandShelfActions({
     setNotice(
       ok
         ? entry
-          ? `「${modelName}」을(를) 선반에 다시 저장했습니다.`
-          : `「${modelName}」을(를) 내 선반에 담았습니다.`
+          ? `「${modelName}」${eulReulFor(modelName)} 선반에 다시 저장했습니다.`
+          : `「${modelName}」${eulReulFor(modelName)} 내 선반에 담았습니다.`
         : '브라우저 저장 공간을 쓸 수 없어 선반에 저장하지 못했습니다.',
     );
   };

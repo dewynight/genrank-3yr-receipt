@@ -7,6 +7,7 @@ import { periodLabel, type ModelQuote } from '@/lib/calc';
 import type { CategoryConfig } from '@/lib/categories';
 import { shortDate } from '@/lib/dates';
 import { formatInt, formatWon } from '@/lib/format';
+import { igaFor } from '@/lib/josa';
 import type { ConsumablesCategory } from '@/lib/types';
 
 export interface BepPanelProps {
@@ -203,7 +204,7 @@ export function BepPanel({
           <p className="bep-interpret">
             {result.status === 'cross'
               ? `처음 ${formatInt(result.bodyGap ?? 0)}원 더 비싼 본체를 사도, 하루 ${formatInt(Math.round(result.dailyGap ?? 0))}원씩 소모품비를 덜 써서 약 ${formatInt(result.crossDay)}일 만에 따라잡습니다. 그 뒤로는 ${result.expensive.modelName}의 누적 총액이 더 낮아집니다.`
-              : `${result.cheap.modelName}이(가) 본체는 ${formatInt(result.bodyGap ?? 0)}원 싸지만 하루 소모품비는 ${formatInt(Math.round(result.dailyGap ?? 0))}원 더 들어서, 연속 누적으로 매일 쌓으면 3년(${formatInt(result.horizonDays)}일) 안에는 총액이 역전되지 않습니다(약 ${formatInt(result.crossDay)}일째 예상).${
+              : `${result.cheap.modelName}${igaFor(result.cheap.modelName)} 본체는 ${formatInt(result.bodyGap ?? 0)}원 싸지만 하루 소모품비는 ${formatInt(Math.round(result.dailyGap ?? 0))}원 더 들어서, 연속 누적으로 매일 쌓으면 3년(${formatInt(result.horizonDays)}일) 안에는 총액이 역전되지 않습니다(약 ${formatInt(result.crossDay)}일째 예상).${
                   result.expensive.total3y < result.cheap.total3y
                     ? ` 한편 영수증 3년 총액은 소모품 구매 횟수를 올림해 계산하므로, 영수증 기준으로는 ${result.expensive.modelName} ${formatWon(result.expensive.total3y)}이 ${result.cheap.modelName} ${formatWon(result.cheap.total3y)}보다 이미 ${formatWon(result.cheap.total3y - result.expensive.total3y)} 낮게 나옵니다(3년 구매 ${formatInt(result.cheap.totalUnits)}회 vs ${formatInt(result.expensive.totalUnits)}회).`
                     : result.expensive.total3y > result.cheap.total3y

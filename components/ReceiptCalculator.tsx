@@ -19,6 +19,7 @@ import { editionWeekLabel, formatKstDateTime, formatKstTime, kstTodayIso } from 
 import { formatInt, formatScore, formatWon } from '@/lib/format';
 import { computeGapForCategory, receiptGapMetricsFor } from '@/lib/gapIndex';
 import { buildReplacementIcs, downloadIcs } from '@/lib/ics';
+import { eulReulFor, gwaWaFor } from '@/lib/josa';
 import { normalizeName, rankEntityNote } from '@/lib/match';
 import { getPurchaseLink } from '@/lib/purchase-links';
 import { computeReversal } from '@/lib/reversal';
@@ -434,7 +435,7 @@ export function ReceiptCalculator({
       ok
         ? wasSaved
           ? `「${selectedQuote.model.name}」의 사용량·구매일을 선반에 반영했습니다.`
-          : `「${selectedQuote.model.name}」을(를) 내 선반에 담았습니다. 구매일 ${purchaseDate}.`
+          : `「${selectedQuote.model.name}」${eulReulFor(selectedQuote.model.name)} 내 선반에 담았습니다. 구매일 ${purchaseDate}.`
         : '브라우저 저장 공간을 쓸 수 없어 선반에 저장하지 못했습니다.',
     );
   };
@@ -802,7 +803,7 @@ export function ReceiptCalculator({
         {listedQuotes.length === 0 ? (
           <div className="empty-state model-empty" role="status">
             <p>
-              <strong>‘{searchTerm}’와(과) 일치하는 모델이 없습니다.</strong>
+              <strong>‘{searchTerm}’{gwaWaFor(searchTerm)} 일치하는 모델이 없습니다.</strong>
             </p>
             <p>
               {docOnlyActive

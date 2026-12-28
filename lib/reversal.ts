@@ -18,6 +18,7 @@
  * can differ from this continuous line by one consumable purchase; the receipt says so.
  */
 import { periodsPerYear, type ModelQuote } from './calc';
+import { withEulReul, withIga } from './josa';
 import type { UsagePeriod } from './types';
 
 export const REVERSAL_HORIZON_YEARS = 3;
@@ -173,11 +174,11 @@ export function alternativePhrase(moment: ReversalMoment): string {
     case 'cross-beyond-3y':
       return `3년 내 ${alt.modelName} 역전 없음 (약 ${formatReversalMonths(alt.crossMonths)}째 예상)`;
     case 'selected-overtakes':
-      return `${formatReversalMonths(alt.crossMonths)}째 ${alt.modelName}을(를) 추월`;
+      return `${formatReversalMonths(alt.crossMonths)}째 ${withEulReul(alt.modelName)} 추월`;
     case 'selected-overtakes-beyond-3y':
       return `3년 내 ${alt.modelName} 추월 없음 (약 ${formatReversalMonths(alt.crossMonths)}째 예상)`;
     case 'already-cheaper':
-      return `${alt.modelName}이(가) 처음부터 더 저렴`;
+      return `${withIga(alt.modelName)} 처음부터 더 저렴`;
     case 'no-crossover':
       return `${alt.modelName} 대비 3년 내 역전 없음`;
     default:

@@ -7,6 +7,7 @@ import { useShelf } from '@/components/useShelf';
 import { formatInt, formatWon } from '@/lib/format';
 import { formatKstTime, isValidIsoDate, kstTodayIso, shortDate } from '@/lib/dates';
 import { buildReplacementIcs, downloadIcs } from '@/lib/ics';
+import { eulReulFor } from '@/lib/josa';
 import { getPurchaseLink } from '@/lib/purchase-links';
 import {
   computeShelfStatus,
@@ -134,7 +135,7 @@ export function ShelfSection({ weekly }: { weekly?: Record<string, ShelfWeeklyCa
         usage: preset.usage,
         purchaseDate: kstTodayIso(),
       });
-      setNotice(ok ? `「${preset.label}」을(를) 내 선반에 담았습니다.` : '저장 공간을 사용할 수 없어 담지 못했습니다.');
+      setNotice(ok ? `「${preset.label}」${eulReulFor(preset.label)} 내 선반에 담았습니다.` : '저장 공간을 사용할 수 없어 담지 못했습니다.');
     },
     [shelf],
   );
@@ -189,7 +190,9 @@ export function ShelfSection({ weekly }: { weekly?: Record<string, ShelfWeeklyCa
     (item: ShelfItem) => {
       const resolved = resolveCategoryModel(item.categoryKey, item.modelId);
       const ok = shelf.remove(shelfItemId(item));
-      setNotice(ok ? `「${resolved?.model.name ?? '항목'}」을(를) 선반에서 뺐습니다.` : '삭제하지 못했습니다.');
+      setNotice(
+        ok ? `「${resolved?.model.name ?? '항목'}」${eulReulFor(resolved?.model.name ?? '항목')} 선반에서 뺐습니다.` : '삭제하지 못했습니다.',
+      );
       if (editing && editing.id === shelfItemId(item)) setEditing(null);
     },
     [shelf, editing],
